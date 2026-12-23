@@ -1,12 +1,11 @@
 // Offline support. Network first (so updates show up right away), falling
 // back to the cache when offline. The app shell is cached on install.
-const CACHE = 'binkeep-v12';
+const CACHE = 'binkeep-v13';
 const SHARE = 'binkeep-share';
 const SHELL = [
   './',
   'index.html',
   'guide.html',
-  'compare.html',
   'css/style.css',
   'css/fonts.css',
   'assets/fonts/geist-latin.woff2',

@@ -30,7 +30,7 @@ test('a hostile share link keeps only values of the expected kind', async () => 
 });
 
 test('the pages allow no inline script, no eval and no other host', () => {
-  for (const f of ['index.html', 'guide.html', 'compare.html']) {
+  for (const f of ['index.html', 'guide.html']) {
     const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(read(f))?.[1];
     assert.ok(csp?.startsWith("default-src 'none'"), f);
     assert.ok(!/script-src[^;]*'unsafe-inline'|'unsafe-eval'|https?:|\*/.test(csp), f);

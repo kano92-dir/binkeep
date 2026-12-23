@@ -1,6 +1,6 @@
 // Home: pick a tool and see it next to binkeep. The Binfera panel is in index.html,
 // the others are built from the lists below. Loaded on its own, so it answers before the app is ready.
-// Sources are in compare.html#others.
+// Sources are in README.md, "Compared with other tools".
 
 const PIC = {
   code: 'M8 5l-6 7 6 7M16 5l6 7-6 7M13.5 8l-3 8',

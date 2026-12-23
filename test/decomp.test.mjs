@@ -116,7 +116,7 @@ test('offline cache lists every file the app loads', () => {
 });
 
 test('pages load nothing from other sites', () => {
-  for (const f of ['index.html', 'guide.html', 'compare.html', 'css/style.css', 'css/fonts.css', 'sw.js']) {
+  for (const f of ['index.html', 'guide.html', 'css/style.css', 'css/fonts.css', 'sw.js']) {
     const text = fs.readFileSync(new URL(f, root), 'utf8');
     assert.doesNotMatch(text, /(?:src|href)="https?:[^"]*\.(?:js|css|woff2?|png|svg)"|url\(['"]?https?:|googleapis|gstatic/, f);
   }

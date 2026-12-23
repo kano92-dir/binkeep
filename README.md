@@ -15,7 +15,7 @@ Free, open source, and your file never leaves your computer.
 [![Works offline](https://img.shields.io/badge/works-offline-white?style=flat-square&labelColor=black)](#privacy-and-security)
 [![Stars](https://img.shields.io/github/stars/kano92-dir/binkeep?style=flat-square&color=white&labelColor=black)](https://github.com/kano92-dir/binkeep)
 
-**[Open binkeep](https://kano92-dir.github.io/binkeep/)** &nbsp;·&nbsp; [Guide](https://kano92-dir.github.io/binkeep/guide.html) &nbsp;·&nbsp; [Command line](#command-line) &nbsp;·&nbsp; [AI assistants](#ai-assistants-mcp) &nbsp;·&nbsp; [Compared with Binfera](https://kano92-dir.github.io/binkeep/compare.html)
+**[Open binkeep](https://kano92-dir.github.io/binkeep/)** &nbsp;·&nbsp; [Guide](https://kano92-dir.github.io/binkeep/guide.html) &nbsp;·&nbsp; [Command line](#command-line) &nbsp;·&nbsp; [AI assistants](#ai-assistants-mcp) &nbsp;·&nbsp; [Compared](#compared-with-other-tools)
 
 </div>
 
@@ -200,7 +200,31 @@ Found a security problem? Please open an [issue](https://github.com/kano92-dir/b
 | **Scripts and extensions** | No, but command line and MCP | Python package | Java and Python | C++ SDK | No, but MCP | No |
 | **Commercial use** | Yes, MIT | Yes, open source | Yes, Apache-2.0 | No | No | Not stated |
 
-Ghidra, IDA and Binary Ninja are full workbenches for long projects. binkeep is for the first look, and for reading a program without setting anything up. Pick a tool on the [start page](https://kano92-dir.github.io/binkeep/#duel) to see it next to binkeep. The [comparison page](https://kano92-dir.github.io/binkeep/compare.html#others) has the sources, read on December 23, 2026.
+Ghidra, IDA and Binary Ninja are full workbenches for long projects. binkeep is for the first look, and for reading a program without setting anything up. Pick a tool on the [start page](https://kano92-dir.github.io/binkeep/#duel) to see it next to binkeep.
+
+<details>
+<summary><b>Sources, and how the speed was measured</b></summary>
+
+<br>
+
+Read on December 23, 2026 from the makers' own pages: [Binfera](https://github.com/Karib0u/binfera/tree/f138bed4de5b5b5f107738a8d75e141501dbf7cc) (README, roadmap, documentation, source code and the requests of its website), [Ghidra](https://github.com/NationalSecurityAgency/ghidra) (README, source tree and release 12.2), [IDA Free](https://hex-rays.com/ida-free), Binary Ninja [Free](https://binary.ninja/free/) and [editions](https://binary.ninja/purchase/), [Dogbolt](https://dogbolt.org/) and its [FAQ](https://dogbolt.org/faq). "No" means the feature is not part of the tool as it comes, or was not found. Plugins can add some of them, for example capa for Ghidra. The start page counts features, and features do not all weigh the same.
+
+Time from choosing a file to seeing the number of functions:
+
+| File | binkeep | Binfera | Functions found | Until behaviours |
+| --- | --- | --- | --- | --- |
+| notepad.exe | 222 ms | 2,151 ms | 453 / 525 | 2.0 s / 2.3 s |
+| cmd.exe | 262 ms | 2,385 ms | 857 / 838 | 5.4 s / 2.8 s |
+| kernel32.dll | 644 ms | 4,228 ms | 2,643 / 2,681 | 5.9 s / 4.9 s |
+| whoami.exe | 123 ms | 1,672 ms | 205 / 229 | 3.2 s / 1.8 s |
+| git-wrapper.exe | 90 ms | 1,379 ms | 97 / 137 | 1.4 s / 1.7 s |
+| moz-uninstall.exe | 101 ms | 1,612 ms | 93 / 103 | 3.8 s / 1.7 s |
+
+In the last two columns binkeep is first. Binfera finds more functions in five of the six files and shows behaviours sooner in four. Each figure is the median of at least three runs in one Chromium browser on a Ryzen 9 7900X3D with Windows 11, with the engines already in the cache. Binfera 1.3.0 ran from binfera.io, binkeep 2.0 from a local server.
+
+binkeep is not connected to any of these tools or their makers. Something wrong or out of date? Please [open an issue](https://github.com/kano92-dir/binkeep/issues).
+
+</details>
 
 ## How well it works
 
@@ -210,7 +234,7 @@ Ghidra, IDA and Binary Ninja are full workbenches for long projects. binkeep is 
 | Behaviours on five Windows programs, against the official capa | 97 of its 98 results, plus 8 it did not report |
 | Function list on six Windows programs, against Binfera 1.3.0 | A median of 11 times sooner |
 
-[The comparison page](https://kano92-dir.github.io/binkeep/compare.html) explains how these were measured, and lists the points where Binfera is ahead.
+The speed figures for each file are under [Compared with other tools](#compared-with-other-tools).
 
 ### Limits
 
