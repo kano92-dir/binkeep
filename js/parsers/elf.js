@@ -1,12 +1,13 @@
 // ELF (32/64-bit, little or big endian) parser.
 import { hex } from './pe.js';
+import { ModeMap } from '../arch32.js';
 
 const MACHINES = {
   3: ['x86', { arch: 'X86', mode: 'MODE_32' }],
   62: ['x86-64', { arch: 'X86', mode: 'MODE_64' }],
   40: ['ARM', { arch: 'ARM', mode: 'MODE_ARM' }],
   183: ['AArch64', { arch: 'ARM64', mode: 'MODE_ARM' }],
-  8: ['MIPS', null],
+  8: ['MIPS', { arch: 'MIPS', mode: 'MODE_MIPS32' }],
   20: ['PowerPC', null],
   21: ['PowerPC64', null],
   243: ['RISC-V', null],
@@ -37,9 +38,12 @@ export function parseELF(bytes) {
 
   const type = u16(16);
   const machine = u16(18);
-  const entry = addr(24);
+  // On 32-bit ARM the lowest bit of a code address means Thumb.
+  const isArm = machine === 40, codeVa = (v) => (isArm ? (v & ~1) >>> 0 : v);
+  const rawEntry = addr(24), entry = codeVa(rawEntry);
   const phoff = addr(is64 ? 32 : 28);
   const shoff = addr(is64 ? 40 : 32);
+  const eflags = u32(is64 ? 48 : 36);
   const phentsize = u16(is64 ? 54 : 42), phnum = u16(is64 ? 56 : 44);
   const shentsize = u16(is64 ? 58 : 46), shnum = u16(is64 ? 60 : 48), shstrndx = u16(is64 ? 62 : 50);
 
@@ -132,6 +136,7 @@ export function parseELF(bytes) {
   const imported = dynsyms.filter((s) => s.shndx === 0);
   const imports = imported.length ? [{ lib: 'Dynamic symbols (undefined)', fns: imported.map((s) => ({ name: s.name })) }] : [];
 
+  const seeds = isArm && entry ? [[entry, !!(rawEntry & 1)]] : [];
   const exports = [];
   const seen = new Set();
   for (const [list, src] of [[dynsyms, 'dynsym'], [symtab, 'symtab']]) {
@@ -140,7 +145,9 @@ export function parseELF(bytes) {
       if (src === 'dynsym' && s.bind !== 1 && s.bind !== 2) continue;
       if (seen.has(s.name)) continue;
       seen.add(s.name);
-      exports.push({ name: s.name, va: s.value, forwarder: '', source: src, func: s.type === 2 });
+      const va = s.type === 2 ? codeVa(s.value) : s.value;
+      if (isArm && s.type === 2) seeds.push([va, !!(s.value & 1)]);
+      exports.push({ name: s.name, va, forwarder: '', source: src, func: s.type === 2 });
     }
   }
   exports.sort((a, b) => a.va - b.va);
@@ -152,7 +159,7 @@ export function parseELF(bytes) {
 
   // Dynamic section: NEEDED libraries and BIND_NOW flags
   const needed = [];
-  let bindNow = false;
+  let bindNow = false, pltGot = 0, mipsLocal = 0, mipsFirst = -1;
   const dynSeg = segments.find((s) => s.type === 2);
   const dynSec = shdrs.find((s) => s.type === 6);
   const dynOff = dynSec ? dynSec.off : dynSeg ? dynSeg.off : -1;
@@ -166,6 +173,9 @@ export function parseELF(bytes) {
       if (tag === 0) break;
       if (tag === 1 && dynStr) needed.push(readCStr(dynStr.off + val, 256));
       if (tag === 24) bindNow = true;
+      if (tag === 3) pltGot = val;
+      if (tag === 0x7000000a) mipsLocal = val;
+      if (tag === 0x70000013) mipsFirst = val;
       if (tag === 30 && val & 0x8) bindNow = true;
       if (tag === 0x6ffffffb && val & 0x1) bindNow = true;
     }
@@ -179,7 +189,27 @@ export function parseELF(bytes) {
   const fortify = dynsyms.some((s) => /_chk$/.test(s.name) && s.name !== '__stack_chk_fail');
   const pie = type === 3 && !!interp;
 
-  const [archName, disasm] = MACHINES[machine] || [`unknown (${machine})`, null];
+  let [archName, disasm] = MACHINES[machine] || [`unknown (${machine})`, null];
+  if (disasm && (isArm || machine === 8)) {
+    const read = (va) => { const o = vaToOff(va); return o >= 0 && o + 4 <= bytes.length ? u32(o) : null; };
+    disasm = { ...disasm, be: !le, read };
+    if (isArm) {
+      // Newer big-endian ARM keeps its instructions little-endian.
+      if (eflags & 0x00800000) disasm.be = false;
+      const marks = [];
+      if (symtabSec) for (const s of readSyms(symtabSec)) { const m = /^\$([atd])(?:\.|$)/.exec(s.name); if (m && s.shndx) marks.push([s.value, m[1]]); }
+      Object.assign(disasm, { modes: new ModeMap(marks), seeds });
+    } else {
+      const got32 = shdrs.find((s) => s.name === '.got'), base = pltGot || got32?.va;
+      if (is64 || (eflags & 0x06000020) || eflags >>> 28 > 7) disasm = null; // 64-bit, microMIPS, MIPS16, n32 and release 6 are not supported
+      else {
+        if (base) disasm.gp = base + 0x7ff0;
+        // Imports have no relocations here: the end of the table follows the symbol order.
+        if (base && mipsFirst >= 0) for (const s of dynsymsAll) if (s.idx >= mipsFirst && s.shndx === 0 && s.name) got.set(base + (mipsLocal + s.idx - mipsFirst) * 4, s.name);
+      }
+      if (!le) archName = 'MIPS (big-endian)';
+    }
+  }
   const hints = [];
   if (!symtabSec) hints.push({ level: 'info', text: 'Stripped: no .symtab, only dynamic symbols are available' });
   for (const s of sections) if (s.w && s.x) hints.push({ level: 'warn', text: `${s.name} is both writable and executable` });

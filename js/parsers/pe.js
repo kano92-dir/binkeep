@@ -1,10 +1,11 @@
 // Portable Executable (PE32 / PE32+) parser.
+import { ModeMap } from '../arch32.js';
 
 const MACHINES = {
   0x14c: ['x86', 32, { arch: 'X86', mode: 'MODE_32' }],
   0x8664: ['x86-64', 64, { arch: 'X86', mode: 'MODE_64' }],
   0xaa64: ['ARM64', 64, { arch: 'ARM64', mode: 'MODE_ARM' }],
-  0x1c0: ['ARM', 32, { arch: 'ARM', mode: 'MODE_ARM' }],
+  0x1c0: ['ARM', 32, { arch: 'ARM', mode: 'MODE_THUMB' }],
   0x1c4: ['ARM Thumb-2', 32, { arch: 'ARM', mode: 'MODE_THUMB' }],
 };
 
@@ -244,7 +245,7 @@ export function parsePE(bytes) {
     overlay,
     hints,
     warnings,
-    disasm,
+    disasm: disasm?.arch === 'ARM' ? { ...disasm, modes: new ModeMap([[0, 't']]), read: (va) => { const o = vaToOff(va); return o >= 0 && o + 4 <= bytes.length ? dv.getUint32(o, true) : null; } } : disasm, // Windows on ARM32 is all Thumb
     vaToOff,
     offToVa,
     funcStarts,

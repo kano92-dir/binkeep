@@ -1,0 +1,713 @@
+using System;
+
+namespace Shop
+{
+    [Flags]
+    public enum Rights
+    {
+        None = 0,
+        Read = 1,
+        Write = 2,
+        All = 3,
+    }
+}
+namespace Shop
+{
+    public enum Color : byte
+    {
+        Red = 0,
+        Green = 5,
+        Blue = 6,
+    }
+}
+namespace Shop
+{
+    public interface IShape
+    {
+        string Name { get; }
+
+        double Area();
+    }
+}
+namespace Shop
+{
+    public struct Point
+    {
+        public int X;
+        public int Y;
+
+        public Point(int x, int y)
+        {
+            this.X = x;
+            this.Y = y;
+        }
+
+        public static Point operator +(Point a, Point b)
+        {
+            return new Point(a.X + b.X, a.Y + b.Y);
+        }
+
+        public override string ToString()
+        {
+            return "(" + this.X + "," + this.Y + ")";
+        }
+    }
+}
+namespace Shop
+{
+    public abstract class Shape : IShape
+    {
+        protected int id;
+        private static int count;
+
+        public virtual string Name
+        {
+            get
+            {
+                return "shape" + this.id;
+            }
+        }
+
+        public static int Count
+        {
+            get
+            {
+                return count;
+            }
+        }
+
+        protected Shape(int id)
+        {
+            this.id = id;
+            count++;
+        }
+
+        public abstract double Area();
+    }
+}
+namespace Shop
+{
+    public class Circle : Shape
+    {
+        private double r;
+
+        public Circle(double r) : base(1)
+        {
+            this.r = r;
+        }
+
+        public override double Area()
+        {
+            return 3.141592653589793 * this.r * this.r;
+        }
+    }
+}
+namespace Shop
+{
+    public class Box : Shape
+    {
+        public int W { get; set; }
+
+        public int H { get; private set; }
+
+        public override string Name
+        {
+            get
+            {
+                return "box:" + base.Name;
+            }
+        }
+
+        public Box(int w, int h) : base(2)
+        {
+            this.W = w;
+            this.H = h;
+        }
+
+        public Box() : this(3, 4)
+        {
+        }
+
+        public override double Area()
+        {
+            return this.W * this.H;
+        }
+    }
+}
+namespace Shop
+{
+    public delegate int Op(int a, int b);
+}
+using System;
+using System.Collections.Generic;
+
+namespace Shop
+{
+    public class Bag<T> where T : class
+    {
+        private readonly List<T> items = new List<T>();
+
+        public event EventHandler Changed;
+
+        public T this[int i]
+        {
+            get
+            {
+                return this.items[i];
+            }
+            set
+            {
+                this.items[i] = value;
+            }
+        }
+
+        public int Count
+        {
+            get
+            {
+                return this.items.Count;
+            }
+        }
+
+        public void Add(T x)
+        {
+            this.items.Add(x);
+            if (this.Changed != null)
+            {
+                this.Changed(this, EventArgs.Empty);
+            }
+        }
+
+        public T Find(string s)
+        {
+            foreach (T t in this.items)
+            {
+                if (t.ToString() == s)
+                {
+                    return t;
+                }
+            }
+            return default(T);
+        }
+    }
+}
+using System;
+
+namespace Shop
+{
+    internal class Res : IDisposable
+    {
+        private string n;
+
+        public Res(string n)
+        {
+            this.n = n;
+            Console.WriteLine("open " + n);
+        }
+
+        public void Dispose()
+        {
+            Console.WriteLine("close " + this.n);
+        }
+    }
+}
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Shop
+{
+    internal static class Program
+    {
+        private const uint Magic = 0xDEADBEEFu;
+        private static readonly byte[] Key = new byte[] { 19, 55, 192, 222, 1, 2, 3, 4, 5, 6 };
+        private static readonly string[] Names = new string[] { "zero", "one", "two" };
+        private static object gate = new object();
+        private static int calls;
+
+        private static int Add(int a, int b)
+        {
+            return a + b;
+        }
+
+        private static uint Crc(byte[] data)
+        {
+            uint num = 0xFFFFFFFFu;
+            for (int i = 0; i < data.Length; i++)
+            {
+                num ^= data[i];
+                for (int j = 0; j < 8; j++)
+                {
+                    num = (num & 1u) != 0u ? (num >> 1) ^ 0xEDB88320u : num >> 1;
+                }
+            }
+            return ~num;
+        }
+
+        private static byte[] Rc4(byte[] key, byte[] data)
+        {
+            byte[] array = new byte[256];
+            int num = 0;
+            for (int i = 0; i < 256; i++)
+            {
+                array[i] = (byte)i;
+            }
+            for (int j = 0; j < 256; j++)
+            {
+                num = (num + array[j] + key[j % key.Length]) & 255;
+                byte num2 = array[j];
+                array[j] = array[num];
+                array[num] = num2;
+            }
+            byte[] array2 = new byte[data.Length];
+            int num3 = 0;
+            int num4 = 0;
+            for (int k = 0; k < data.Length; k++)
+            {
+                num4 = (num4 + 1) & 255;
+                num3 = (num3 + array[num4]) & 255;
+                byte num5 = array[num4];
+                array[num4] = array[num3];
+                array[num3] = num5;
+                array2[k] = (byte)(data[k] ^ array[(array[num4] + array[num3]) & 255]);
+            }
+            return array2;
+        }
+
+        private static string Kind(int n)
+        {
+            switch (n)
+            {
+                case 0:
+                    return "nil";
+                case 1:
+                case 2:
+                    return "few";
+                case 3:
+                    calls++;
+                    return "few";
+                case 7:
+                    calls += 2;
+                    return "lucky";
+                default:
+                    return n < 0 ? "neg" : "many";
+            }
+        }
+
+        private static string Word(string s)
+        {
+            switch (s)
+            {
+                case "a":
+                    return "alpha";
+                case "b":
+                    return "beta";
+                case "c":
+                    return "gamma";
+                case "d":
+                    return "delta";
+                case "e":
+                    return "eps";
+                case "f":
+                    return "phi";
+                case "g":
+                    return "g!";
+                default:
+                    return "?";
+            }
+        }
+
+        private static bool Logic(int a, int b, string s)
+        {
+            return a > 3 && b < 5 || s != null && s.Length > 2 && a != b;
+        }
+
+        private static int Loop(int n)
+        {
+            int num = 0;
+            while (n > 0)
+            {
+                n--;
+                if (n % 3 == 0)
+                {
+                    continue;
+                }
+                num += n;
+                if (num > 100)
+                {
+                    return -num;
+                }
+            }
+            return num;
+        }
+
+        private static int Do(int n)
+        {
+            int num = 0;
+            do
+            {
+                num += n;
+                n -= 2;
+            }
+            while (n > 0 && num < 50);
+            return num;
+        }
+
+        private static int Nested(int[,] m)
+        {
+            int num = 0;
+            for (int i = 0; i < m.GetLength(0); i++)
+            {
+                for (int j = 0; j < m.GetLength(1); j++)
+                {
+                    if (m[i, j] == 9)
+                    {
+                        return num;
+                    }
+                    num += m[i, j];
+                }
+            }
+            return num;
+        }
+
+        private static int Try(string s)
+        {
+            int num = 0;
+            try
+            {
+                num = int.Parse(s);
+                if (num == 5)
+                {
+                    return 55;
+                }
+                num *= 2;
+            }
+            catch (FormatException ex)
+            {
+                Console.WriteLine("bad " + ex.GetType().Name);
+                num = -1;
+            }
+            catch (OverflowException)
+            {
+                num = -2;
+            }
+            finally
+            {
+                calls++;
+            }
+            return num;
+        }
+
+        private static void Div(int a, int b, out int q, ref int r)
+        {
+            q = a / b;
+            r += a % b;
+        }
+
+        private static long Wide(int a, uint b, long c, ulong d, short e, char f)
+        {
+            return a * c + (long)(ulong)b - e + (long)(ulong)f + (long)(d >> 3) + (a < 0 ? -1L : 1L);
+        }
+
+        private static double Real(float a, double b)
+        {
+            return Math.Sqrt((double)a) * b / 3.0 + 1e-9 + 2.0;
+        }
+
+        private static IEnumerable<int> Evens(int n)
+        {
+            _Evens_d__0 evensd0 = new _Evens_d__0(-2);
+            evensd0.__3__n = n;
+            return evensd0;
+        }
+
+        private static string Null(string s)
+        {
+            return s ?? "none";
+        }
+
+        private static int? Maybe(int x)
+        {
+            if (x <= 0)
+            {
+                return default(int?);
+            }
+            return new int?(x * 2);
+        }
+
+        private static unsafe int Ptr(int[] a)
+        {
+            int num = 0;
+            int[] array = a;
+            fixed (int* ptr = array)
+            {
+                for (int i = 0; i < a.Length; i++)
+                {
+                    num += ptr[i];
+                }
+            }
+            return num;
+        }
+
+        private static int Count(params object[] a)
+        {
+            return a.Length;
+        }
+
+        private static int Post(int[] a)
+        {
+            int num = 0;
+            int num2 = num;
+            num++;
+            a[num2] = 5;
+            int num3 = num;
+            num++;
+            a[num3] += 3;
+            int num4 = num;
+            int num5 = num;
+            num++;
+            a[num4] = num5;
+            int num6 = num;
+            num--;
+            int num7 = num6;
+            a[0]++;
+            return num7 * 10 + num + a[0];
+        }
+
+        private static string Bits(int v)
+        {
+            StringBuilder stringBuilder = new StringBuilder();
+            for (int i = 7; i >= 0; i--)
+            {
+                stringBuilder.Append(((v >> i) & 1) == 1 ? '1' : '0');
+            }
+            return stringBuilder.ToString();
+        }
+
+        private static bool Is(object o)
+        {
+            string text = o as string;
+            return text != null ? text.StartsWith("x") : o is int && (int)o == 4;
+        }
+
+        private static void Main(string[] args)
+        {
+            __c__DisplayClassa cDisplayClassa = new __c__DisplayClassa();
+            Op op = new Op(Add);
+            cDisplayClassa.k = 10;
+            Op op2 = new Op((a, b) => a * b + cDisplayClassa.k);
+            Func<int, int> func = new Func<int, int>(x => x * x);
+            Console.WriteLine(op(2, 3) + " " + op2(3, 4) + " " + func(9));
+            Console.WriteLine("{0:X8} {1}", Crc(Encoding.ASCII.GetBytes("123456789")), 0xDEADBEEFu);
+            Console.WriteLine(BitConverter.ToString(Rc4(Key, Encoding.ASCII.GetBytes("hello world"))));
+            for (int i = -1; i < 9; i++)
+            {
+                Console.Write(Kind(i) + " ");
+            }
+            Console.WriteLine(calls);
+            foreach (string text in new string[] { "a", "c", "g", "z", "f" })
+            {
+                Console.Write(Word(text) + " ");
+            }
+            Console.WriteLine();
+            Console.WriteLine(Logic(4, 4, null) + " " + Logic(1, 2, "abc") + " " + Logic(2, 2, "abc"));
+            Console.WriteLine(Loop(10) + " " + Loop(100) + " " + Do(9) + " " + Do(90));
+            Console.WriteLine(Nested(new int[,] { { 1, 2, 3 }, { 4, 9, 6 } }) + " " + Nested(new int[2, 2]));
+            Console.WriteLine(Try("12") + " " + Try("x") + " " + Try("5") + " " + Try("99999999999") + " " + calls);
+            int num = 1;
+            int num2;
+            Div(17, 5, out num2, ref num);
+            Console.WriteLine(num2 + " " + num);
+            long num3 = Wide(-3, 4000000000u, 5L, 0x8000000000000000uL, -7, 'A');
+            double value = Real(2.0f, 3.0);
+            Console.WriteLine(num3 + " " + value.ToString("R"));
+            foreach (int num4 in Evens(9))
+            {
+                Console.Write(num4 + ",");
+            }
+            Console.WriteLine();
+            object[] array = new object[7];
+            array[0] = Null(null);
+            array[1] = Null("q");
+            array[2] = Maybe(3);
+            int? nullable = Maybe(-1);
+            array[3] = nullable.HasValue;
+            array[4] = Ptr(new int[] { 1, 2, 3 });
+            array[5] = Count(new object[] { 1, "a", null });
+            array[6] = Post(new int[5]);
+            Console.WriteLine(string.Concat(array));
+            using (Res res = new Res("A"))
+            {
+                using (Res res2 = new Res("B"))
+                {
+                    Console.WriteLine("in");
+                }
+            }
+            lock (gate)
+            {
+                calls++;
+            }
+            Bag<string> bag = new Bag<string>();
+            cDisplayClassa.fired = 0;
+            bag.Changed += new EventHandler((param0, param1) =>
+            {
+                cDisplayClassa.fired++;
+            });
+            bag.Add("one");
+            bag.Add("two");
+            bag[0] = "uno";
+            object[] array2 = new object[] { bag.Count, bag[0], null, null, null };
+            array2[2] = bag.Find("two") ?? "-";
+            array2[3] = bag.Find("one") ?? "-";
+            array2[4] = cDisplayClassa.fired;
+            Console.WriteLine(string.Concat(array2));
+            Shape[] array3 = new Shape[] { new Circle(2.0), new Box(), new Box(5, 6) };
+            double value2 = 0.0;
+            foreach (Shape shape in array3)
+            {
+                value2 += shape.Area();
+                Console.Write(shape.Name + ";");
+            }
+            Console.WriteLine(value2.ToString("F3") + Shape.Count);
+            Rights rights = Rights.All;
+            Color color = Color.Blue;
+            Console.WriteLine(rights + " " + ((rights & Rights.Write) != Rights.None) + " " + color + (int)color + (rights == Rights.All));
+            Point point = new Point(1, 2) + new Point(3, 4);
+            point.X += 10;
+            Console.WriteLine(point + " " + Bits(165) + Is("xy") + Is(4) + Is(5) + Is(null));
+            Dictionary<string, int> dictionary = new Dictionary<string, int>();
+            dictionary.Add("k", 1);
+            dictionary.Add("m", 2);
+            Dictionary<string, int> dictionary2 = dictionary;
+            int num5;
+            if (dictionary2.TryGetValue("m", out num5) && num5 == 2)
+            {
+                dictionary2["m"] += 5;
+            }
+            foreach (KeyValuePair<string, int> keyValuePair in dictionary2)
+            {
+                Console.Write(keyValuePair.Key + "=" + keyValuePair.Value + " ");
+            }
+            Console.WriteLine();
+            try
+            {
+                try
+                {
+                    throw new InvalidOperationException("boom");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                    throw;
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                Console.WriteLine("again");
+            }
+            try
+            {
+                int num6 = int.MaxValue;
+                num6 = checked(num6 + (args.Length + 1));
+                Console.WriteLine(num6);
+            }
+            catch (OverflowException)
+            {
+                Console.WriteLine("overflow");
+            }
+            Console.WriteLine("quote\" tab\t unié \\ " + 'x' + 1.5f + 2.0 + true + 'B' + Names[1] + typeof(Program).Name);
+        }
+
+        private sealed class _Evens_d__0 : IEnumerable<int>, System.Collections.IEnumerable, IEnumerator<int>, System.Collections.IEnumerator, IDisposable
+        {
+            private int __2__current;
+            private int __1__state;
+            private int __l__initialThreadId;
+            public int n;
+            public int __3__n;
+            public int _i_5__1;
+
+            int IEnumerator<int>.Current
+            {
+                get
+                {
+                    return this.__2__current;
+                }
+            }
+
+            object System.Collections.IEnumerator.Current
+            {
+                get
+                {
+                    return this.__2__current;
+                }
+            }
+
+            IEnumerator<int> IEnumerable<int>.GetEnumerator()
+            {
+                _Evens_d__0 evensd0;
+                if (Environment.CurrentManagedThreadId != this.__l__initialThreadId || this.__1__state != -2)
+                {
+                    evensd0 = new _Evens_d__0(0);
+                }
+                else
+                {
+                    this.__1__state = 0;
+                    evensd0 = this;
+                }
+                evensd0.n = this.__3__n;
+                return evensd0;
+            }
+
+            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+            {
+                return ((IEnumerable<int>)this).GetEnumerator();
+            }
+
+            bool System.Collections.IEnumerator.MoveNext()
+            {
+                switch (this.__1__state)
+                {
+                    case 0:
+                        this.__1__state = -1;
+                        this._i_5__1 = 0;
+                        break;
+                    case 1:
+                        this.__1__state = -1;
+                        this._i_5__1 += 2;
+                        break;
+                    default:
+                        return false;
+                }
+                if (this._i_5__1 >= this.n)
+                {
+                    return false;
+                }
+                this.__2__current = this._i_5__1;
+                this.__1__state = 1;
+                return true;
+            }
+
+            void System.Collections.IEnumerator.Reset()
+            {
+                throw new NotSupportedException();
+            }
+
+            void IDisposable.Dispose()
+            {
+            }
+
+            public _Evens_d__0(int __1__state)
+            {
+                this.__1__state = __1__state;
+                this.__l__initialThreadId = Environment.CurrentManagedThreadId;
+            }
+        }
+
+        private sealed class __c__DisplayClassa
+        {
+            public int k;
+            public int fired;
+        }
+    }
+}

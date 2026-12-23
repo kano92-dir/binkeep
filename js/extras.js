@@ -58,6 +58,13 @@ export function dotnetCard(d) {
     <dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 }
 
+// Filled by js/net/view.js once the tab is opened.
+const SOURCE_CARD = `<div class="card dn-source" id="dnSource"><div class="card-head"><h2>Source code</h2><span class="muted small" id="dnCount"></span></div>
+    <p class="muted small">C# rebuilt from the compiled code, inside your browser. Local variable names are guesses, and async methods show the state machine the compiler made.</p>
+    <div class="dn-grid"><div class="dn-side"><label class="visually-hidden" for="dnFind">Find a type</label><input id="dnFind" type="search" placeholder="Find a type" autocomplete="off" spellcheck="false"><div class="dn-list" id="dnList"></div></div>
+    <div class="dn-main"><div class="dn-bar"><b class="mono" id="dnName"></b><span class="dn-buttons"><button class="btn" type="button" data-dn-how="cs" aria-pressed="true">C#</button><button class="btn" type="button" data-dn-how="il" aria-pressed="false">IL</button><button class="btn" type="button" id="dnCopy">Copy</button><button class="btn" type="button" id="dnSave">Save all as .cs</button></span></div>
+    <div class="decomp-pane" id="dnCode" tabindex="0" role="region" aria-label="Source code"><p class="muted small">Opening the program</p></div></div></div></div>`;
+
 export function dotnetPanel(d) {
   if (!d) return '';
   const refs = d.refs.map((r) => `<li><span class="mono">${esc(r.name)}</span><span class="muted small">${esc(r.version)}</span></li>`).join('');
@@ -66,14 +73,12 @@ export function dotnetPanel(d) {
     : '<p class="muted small">None of the watched framework calls are used.</p>';
   const pinv = d.pinvoke.length ? `<div class="card"><div class="card-head"><h2>Native calls (P/Invoke)</h2><span class="muted small">${d.pinvoke.length}</span></div><ul class="plain-list">${list(d.pinvoke, 200, (p) => `<li><span class="mono">${esc(p.lib)}!${esc(p.name)}</span></li>`)}</ul></div>` : '';
   const res = d.resources.length ? `<div class="card"><div class="card-head"><h2>Embedded resources</h2><span class="muted small">${d.resources.length}</span></div><ul class="plain-list">${list(d.resources, 200, (r) => `<li><span class="mono">${esc(r.name)}</span><span class="muted small">${r.size != null ? fmtSize(r.size) : r.embedded ? '' : 'linked'}</span></li>`)}</ul></div>` : '';
-  const types = d.types.map((t) => `<details class="dn-type"><summary><span class="mono">${esc(t.name)}</span><span class="muted small">${t.methods.length} method${t.methods.length === 1 ? '' : 's'}${t.extends ? ` · extends ${esc(t.extends)}` : ''}</span></summary><ul class="plain-list mono small">${t.methods.map((m) => `<li>${esc(m.name)}</li>`).join('')}</ul></details>`).join('');
-  return `
+  return `${SOURCE_CARD}
     <div class="grid-2">
       <div class="card"><div class="card-head"><h2>Framework calls to look at</h2><span class="muted small">from MemberRef</span></div>${susp}</div>
       <div class="card"><div class="card-head"><h2>Referenced assemblies</h2><span class="muted small">${d.refs.length}</span></div><ul class="plain-list">${refs}</ul></div>
     </div>
     <div class="grid-2">${pinv}${res}</div>
-    <div class="card"><div class="card-head"><h2>Types and methods</h2><span class="muted small">${d.types.length.toLocaleString()} types</span></div><div class="dn-types">${types}</div></div>
     <div class="card"><div class="card-head"><h2>Framework members used</h2><span class="muted small">${d.memberRefs.length.toLocaleString()}</span></div><ul class="plain-list mono small cols">${list(d.memberRefs, 1500, (m) => `<li>${esc(m)}</li>`)}</ul></div>`;
 }
 

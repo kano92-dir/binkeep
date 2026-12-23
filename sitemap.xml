@@ -8,4 +8,8 @@
     <loc>https://kano92-dir.github.io/binkeep/guide.html</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://kano92-dir.github.io/binkeep/compare.html</loc>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>

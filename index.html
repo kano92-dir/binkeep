@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- No inline scripts, no third-party scripts, no network calls except the app itself and fonts.
-       'unsafe-eval' is only for libyara-wasm's Emscripten glue (it builds functions with new Function). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' data:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <!-- No inline scripts, no eval, no third-party requests of any kind. blob: workers are for the
+       decompiler, which inherits this policy and never uses the network. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <title>binkeep: online binary analysis and reverse engineering in your browser</title>
-  <meta name="description" content="binkeep is a free web tool for reverse engineering and malware triage. Open PE (.exe, .dll), ELF and Mach-O files in your browser: disassembler, functions, xrefs, strings, imports, YARA, packer detection and Authenticode. Nothing is uploaded.">
+  <meta name="description" content="binkeep is a free web tool for reverse engineering and malware triage. Open PE (.exe, .dll), .NET, ELF and Mach-O files in your browser: decompiler to C and C#, disassembler, emulator, strings, YARA and UPX unpacking. Nothing is uploaded.">
   <meta name="keywords" content="binkeep, online disassembler, web reverse engineering, reverse engineering in browser, binary analysis, PE viewer, ELF viewer, Mach-O viewer, YARA online, malware analysis, exe analyzer">
   <link rel="canonical" href="https://kano92-dir.github.io/binkeep/">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -57,7 +57,7 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "image": "https://kano92-dir.github.io/binkeep/assets/og.png",
         "screenshot": "https://kano92-dir.github.io/binkeep/assets/screenshots/overview.png",
-        "featureList": ["x86, x64, ARM and ARM64 disassembler", "Function list and cross-references", "Strings and imports", "YARA rules in the browser", "Packer detection (UPX, Themida, VMProtect and more)", "Authenticode digest check", "PE resources, version info and manifest", "Compare two binaries", "Works offline"],
+        "featureList": ["C decompiler for x86, x64, ARM64, ARM and MIPS32", ".NET to C# decompiler", "Function emulator", "UPX unpacking", "Malware family check", "Command line and MCP server", "Behaviours from capa rules linked to the code", "Call map", "PyInstaller unpacking", "YARA rule from a file", "x86, x64, ARM, Thumb, ARM64 and MIPS32 disassembler", "Function list and cross-references", "Strings and imports", "YARA rules in the browser", "Packer detection (UPX, Themida, VMProtect and more)", "Authenticode digest check", "PE resources, version info and manifest", "Compare two binaries", "Works offline"],
         "author": { "@type": "Person", "name": "kano92-dir", "url": "https://github.com/kano92-dir" },
         "isPartOf": { "@id": "https://kano92-dir.github.io/binkeep/#website" },
         "sameAs": ["https://github.com/kano92-dir/binkeep"]
@@ -73,9 +73,7 @@
     ]
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -143,17 +141,144 @@
         <span class="emblem" aria-hidden="true"><svg viewBox="289 373 688 513"><path d="M297 373H824L975 524L876 625L977 726L820 886H324L437 774H774L820 728L774 681H397V722L289 827V583H750L811 522L775 486H410Z"/></svg></span>
         <span class="eyebrow"><span class="dot" aria-hidden="true"></span>PE, ELF, Mach-O, .NET and Android. 100% in your browser.</span>
         <h1><span class="grad">See inside any binary.</span></h1>
-        <p>A free online disassembler and binary analysis tool. Drop an executable and get headers, functions, xrefs, strings, YARA matches and disassembly in seconds. Nothing is uploaded.</p>
+        <p>A free online decompiler and binary analysis tool. Drop an executable and read it as C or C#, see what it can do, and run single functions in an emulator. Nothing is uploaded.</p>
       </div>
       <label class="dropzone" for="fileInput" id="dropzone">
         <span class="lens" aria-hidden="true"></span>
         <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
-        <strong>Drop an .exe, .dll, .so, .dylib, .apk, .zip or any binary</strong>
+        <strong>Drop an .exe, .dll, .so, .dylib, .apk, .zip, .7z or any binary</strong>
         <span>or click to browse. Works offline, with files up to 512 MB.</span>
       </label>
       <div class="try-row">
         <button class="btn" type="button" id="installBtn" hidden>Install as an app</button>
       </div>
+      <section class="duel" id="duel" aria-labelledby="duelTitle">
+        <h2 id="duelTitle">binkeep <span>vs</span> Binfera</h2>
+        <p class="duel-line">Ideas are easy to borrow. <b>Doing them well isn't.</b></p>
+        <ul class="big">
+          <li><strong>11<small>×</small></strong><b>sooner to a function list</b><span class="big-bars"><span class="">Binfera</span><i><u class="w100"></u></i><em>1.9 s</em><span class="us">binkeep</span><i><u class="w9"></u></i><em>0.17 s</em></span><p>Median of six Windows programs, in the same browser. <a href="compare.html#speed">All results</a></p></li>
+          <li><strong>99.99<small>%</small></strong><b>of .NET methods become C#</b><span class="big-bars"><span class="">Binfera</span><i><u class="w0"></u></i><em>IL only</em><span class="us">binkeep</span><i><u class="w100"></u></i><em>C#</em></span><p>100,028 of 100,038 methods in six .NET Framework libraries. <a href="compare.html#speed">How</a></p></li>
+          <li><strong>45,745<small></small></strong><b>COM methods known by name</b><span class="big-bars"><span class="">Binfera</span><i><u class="w0"></u></i><em>0</em><span class="us">binkeep</span><i><u class="w100"></u></i><em>45,745</em></span><p>So a call through a table reads as a name, not an offset. <a href="compare.html#ahead">Source</a></p></li>
+          <li><strong>2<small>×</small></strong><b>less to read in .NET code</b><span class="big-bars"><span class="">Binfera</span><i><u class="w100"></u></i><em>2.1 lines</em><span class="us">binkeep</span><i><u class="w46"></u></i><em>1 line</em></span><p>C# lines against IL lines, over six .NET Framework libraries. <a href="compare.html#speed">How</a></p></li>
+          <li><strong>3<small>×</small></strong><b>more processors for raw code</b><span class="big-bars"><span class="">Binfera</span><i><u class="w33"></u></i><em>2</em><span class="us">binkeep</span><i><u class="w100"></u></i><em>6</em></span><p>Shellcode without a header: x86, x64, ARM, Thumb, ARM64 and MIPS32. <a href="compare.html#ahead">Source</a></p></li>
+          <li><strong>0<small></small></strong><b>requests to other companies</b><span class="big-bars"><span class="">Binfera</span><i><u class="w100"></u></i><em>analytics</em><span class="us">binkeep</span><i><u class="w0"></u></i><em>none</em></span><p>Your browser enforces it: the page may only talk to itself. <a href="compare.html#ahead">Source</a></p></li>
+        </ul>
+        <div class="duel-score">
+          <div class="us"><strong>19</strong><b><svg viewBox="289 373 688 513" aria-hidden="true"><path d="M297 373H824L975 524L876 625L977 726L820 886H324L437 774H774L820 728L774 681H397V722L289 827V583H750L811 522L775 486H410Z"/></svg>binkeep leads</b></div>
+          <div class="tie"><strong>8</strong><b>Even</b></div>
+          <div><strong>8</strong><b>Binfera leads</b></div>
+          <span class="duel-split" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="wipe" id="wipe">
+          <pre class="wipe-a" aria-label="binkeep: a .NET method as C#"><span class="c-keyword">private</span> <span class="c-keyword">static</span> <span class="c-type">uint</span> <span class="c-func">Crc</span>(<span class="c-type">byte</span>[] <span class="c-var">data</span>)
+{
+  <span class="c-type">uint</span> <span class="c-var">num</span> = <span class="c-const">0xFFFFFFFFu</span>;
+  <span class="c-keyword">for</span> (<span class="c-type">int</span> <span class="c-var">i</span> = <span class="c-const">0</span>; <span class="c-var">i</span> &lt; <span class="c-var">data</span>.<span class="c-var">Length</span>; <span class="c-var">i</span>++)
+  {
+    <span class="c-var">num</span> ^= <span class="c-var">data</span>[<span class="c-var">i</span>];
+    <span class="c-keyword">for</span> (<span class="c-type">int</span> <span class="c-var">j</span> = <span class="c-const">0</span>; <span class="c-var">j</span> &lt; <span class="c-const">8</span>; <span class="c-var">j</span>++)
+    {
+      <span class="c-var">num</span> = (<span class="c-var">num</span> &amp; <span class="c-const">1u</span>) != <span class="c-const">0u</span> ? (<span class="c-var">num</span> &gt;&gt; <span class="c-const">1</span>) ^ <span class="c-const">0xEDB88320u</span> : <span class="c-var">num</span> &gt;&gt; <span class="c-const">1</span>;
+    }
+  }
+  <span class="c-keyword">return</span> ~<span class="c-var">num</span>;
+}
+</pre>
+          <pre class="wipe-b" aria-label="The same method as IL, the form Binfera shows">IL_0000: <span class="c-keyword">ldc</span>.i4      -<span class="c-const">1</span>
+IL_0001: <span class="c-keyword">stloc</span>       <span class="c-const">0</span>
+IL_0002: <span class="c-keyword">ldc</span>.i4      <span class="c-const">0</span>
+IL_0003: <span class="c-keyword">stloc</span>       <span class="c-const">1</span>
+IL_0004: <span class="c-keyword">br</span>          IL_0030
+IL_0006: <span class="c-keyword">ldloc</span>       <span class="c-const">0</span>
+IL_0007: <span class="c-keyword">ldarg</span>       <span class="c-const">0</span>
+IL_0008: <span class="c-keyword">ldloc</span>       <span class="c-const">1</span>
+IL_0009: <span class="c-keyword">ldelem</span>.u1
+IL_000a: <span class="c-keyword">xor</span>
+IL_000b: <span class="c-keyword">stloc</span>       <span class="c-const">0</span>
+IL_000c: <span class="c-keyword">ldc</span>.i4      <span class="c-const">0</span>
+IL_000d: <span class="c-keyword">stloc</span>       <span class="c-const">2</span>
+IL_000e: <span class="c-keyword">br</span>          IL_0028
+IL_0010: <span class="c-keyword">ldloc</span>       <span class="c-const">0</span>
+IL_0011: <span class="c-keyword">ldc</span>.i4      <span class="c-const">1</span>
+IL_0012: <span class="c-keyword">and</span>
+IL_0013: <span class="c-keyword">brtrue</span>      IL_001a
+IL_0015: <span class="c-keyword">ldloc</span>       <span class="c-const">0</span>
+IL_0016: <span class="c-keyword">ldc</span>.i4      <span class="c-const">1</span>
+IL_0017: <span class="c-keyword">shr</span>.un
+IL_0018: <span class="c-keyword">br</span>          IL_0023
+IL_001a: <span class="c-keyword">ldloc</span>       <span class="c-const">0</span>
+IL_001b: <span class="c-keyword">ldc</span>.i4      <span class="c-const">1</span>
+IL_001c: <span class="c-keyword">shr</span>.un
+IL_001d: <span class="c-keyword">ldc</span>.i4      -<span class="c-const">306674912</span>
+IL_0022: <span class="c-keyword">xor</span>
+IL_0023: <span class="c-keyword">stloc</span>       <span class="c-const">0</span>
+IL_0024: <span class="c-keyword">ldloc</span>       <span class="c-const">2</span>
+IL_0025: <span class="c-keyword">ldc</span>.i4      <span class="c-const">1</span>
+IL_0026: <span class="c-keyword">add</span>
+IL_0027: <span class="c-keyword">stloc</span>       <span class="c-const">2</span>
+IL_0028: <span class="c-keyword">ldloc</span>       <span class="c-const">2</span>
+IL_0029: <span class="c-keyword">ldc</span>.i4      <span class="c-const">8</span>
+IL_002a: <span class="c-keyword">blt</span>         IL_0010
+IL_002c: <span class="c-keyword">ldloc</span>       <span class="c-const">1</span>
+IL_002d: <span class="c-keyword">ldc</span>.i4      <span class="c-const">1</span>
+IL_002e: <span class="c-keyword">add</span>
+IL_002f: <span class="c-keyword">stloc</span>       <span class="c-const">1</span>
+IL_0030: <span class="c-keyword">ldloc</span>       <span class="c-const">1</span>
+IL_0031: <span class="c-keyword">ldarg</span>       <span class="c-const">0</span>
+IL_0032: <span class="c-keyword">ldlen</span>
+IL_0033: <span class="c-keyword">conv</span>.i4
+IL_0034: <span class="c-keyword">blt</span>         IL_0006
+IL_0036: <span class="c-keyword">ldloc</span>       <span class="c-const">0</span>
+IL_0037: <span class="c-keyword">not</span>
+IL_0038: <span class="c-keyword">ret</span></pre>
+          <span class="wipe-tag us">binkeep: C#</span><span class="wipe-tag them">Binfera: IL</span>
+          <span class="wipe-line" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i></span>
+          <input type="range" id="wipeAt" min="0" max="100" value="61" aria-label="Slide between C# in binkeep and IL in Binfera">
+        </div>
+        <div class="duel-cols">
+          <div class="win"><h3>Better in binkeep <span>19</span></h3><ul>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l-6 7 6 7M16 5l6 7-6 7"/><path d="M13.5 8l-3 8"/></svg>.NET to C#</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>11× faster list</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M15 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg>Newer Ghidra engine</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Raw code, 6 CPUs</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5v8l-9 4-9-4z"/><path d="M3 9l9 4 9-4M12 13v8"/></svg>Unpack UPX</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Self-decoding text</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>YARA rules</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/></svg>Write YARA rules</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Android apps</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>Unpack PyInstaller</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>COM method names</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Share as a link</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L7 21M17 3l-2 18M4 9h17M3 15h17"/></svg>Hash lookup</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Uploads blocked</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>No web analytics</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.5a5 5 0 0 1 6 0M12 20h.01M3 3l18 18"/></svg>Offline website</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Emulator in the page</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.5 5H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h7.5"/></svg>Path to a behaviour</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>XOR text search</li>
+          </ul><h3 class="also">In both <span>8</span></h3><ul class="too">
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 9l3 3-3 3M12 15h5"/></svg>Terminal and MCP</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="8" height="13" rx="4"/><path d="M9 4l1.5 3M15 4l-1.5 3M3 9l5 2M21 9l-5 2M2 14h6M22 14h-6M4 20l4-3M20 20l-4-3"/></svg>Malware families</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Behaviours</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.3L6 16.7M13 7.3l5 9.4"/></svg>Code graphs</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h5M16 16h5"/></svg>Compare builds</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM4 19a2 2 0 0 1 2-2h14"/></svg>Library names</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="M12 11l9-9M17 6l3 3"/></svg>Locked archives</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 8-10 13z"/></svg>Free, open source</li>
+          </ul></div>
+          <div class="lose"><h3>Extra in Binfera <span>8</span></h3><ul>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>More Windows types</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18"/></svg>Go and macOS types</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="5" rx="1"/><rect x="4" y="10" width="16" height="5" rx="1"/><path d="M4 20h16"/></svg>SSE stack text</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M9 3v18M14 4l5 17"/></svg>MFC signatures</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/><path d="M3 21h18"/></svg>Behaviours in .NET</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Desktop app</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg>Python package</li>
+            <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>More functions found</li>
+          </ul></div>
+        </div>
+        <p class="duel-trust"><b>Don't trust us. Check us.</b> Your file never leaves this tab, the <a href="https://github.com/kano92-dir/binkeep">code is open</a>, and <a href="compare.html#speed">every number here is explained</a>, including the ones we lose.</p>
+      </section>
       <ul class="pitch">
         <li>
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
@@ -161,7 +286,7 @@
         </li>
         <li>
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/><circle cx="18" cy="6" r="3"/><path d="M18 9v6"/></svg></span>
-          <span><b>Functions and xrefs</b>Every call, jump and string reference, with your own names and comments.</span>
+          <span><b>C, C# and behaviour</b>See what a program can do, and the line of code that does it.</span>
         </li>
         <li>
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
@@ -173,7 +298,7 @@
         </li>
         <li>
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3v18"/><path d="M16 3v18"/><path d="M3 8h5"/><path d="M16 16h5"/></svg></span>
-          <span><b>Compare two builds</b>See which imports, sections and strings changed between versions.</span>
+          <span><b>Compare two builds</b>See which functions changed, and the changed lines in C.</span>
         </li>
         <li>
           <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
@@ -183,11 +308,11 @@
       <section class="about" aria-labelledby="aboutTitle">
         <h2 id="aboutTitle">Reverse engineering in the browser</h2>
         <p>binkeep is a web-based reverse engineering tool for the first look at an unknown binary. It parses Windows PE files (.exe, .dll, .sys), Linux ELF files (.so and executables) and macOS Mach-O files (including universal binaries) directly in the page, with no install and no upload.</p>
-        <p>It finds functions with a full linear sweep, builds cross-references for calls, jumps, imports and strings, and disassembles x86, x64, ARM and ARM64 code with Capstone compiled to WebAssembly. Real libyara runs your YARA rules locally. It also detects packers such as UPX, Themida and VMProtect, and recomputes Authenticode digests to show whether a signed file was modified.</p>
-        <p>It also reads .NET assemblies (types, methods, framework calls, user strings), Android APK and DEX files (manifest, permissions, components, classes) and ZIP archives, including password-protected malware samples. A capabilities view lists what a file can do, such as keylogging, persistence or process injection, mapped to MITRE ATT&amp;CK techniques.</p>
+        <p>It finds functions with a full linear sweep, builds cross-references for calls, jumps, imports and strings, and disassembles x86, x64, ARM, ARM64 and MIPS32 code. Real libyara runs your YARA rules locally. It also detects packers such as UPX, Themida and VMProtect, and recomputes Authenticode digests to show whether a signed file was modified.</p>
+        <p>It also turns .NET assemblies back into C#, and reads Android APK and DEX files (manifest, permissions, components, classes) and ZIP and 7z archives, including password-protected malware samples. It unpacks UPX and checks every file against known malware families. For native programs it decompiles functions to C, runs single functions in an emulator and matches more than 1,000 capa rules, so each behaviour links to the code behind it and to a MITRE ATT&amp;CK technique.</p>
         <p>It is free and open source, works offline once loaded, and is built for malware triage, CTF challenges and quick checks before you reach for Ghidra or IDA.</p>
       </section>
-      <p class="foot"><svg viewBox="289 373 688 513" aria-hidden="true"><path d="M297 373H824L975 524L876 625L977 726L820 886H324L437 774H774L820 728L774 681H397V722L289 827V583H750L811 522L775 486H410Z"/></svg>binkeep &middot; press <kbd class="kbd">Ctrl K</kbd> anytime &middot; <a href="guide.html">Guide</a> &middot; <a href="https://github.com/kano92-dir/binkeep">GitHub</a></p>
+      <p class="foot"><svg viewBox="289 373 688 513" aria-hidden="true"><path d="M297 373H824L975 524L876 625L977 726L820 886H324L437 774H774L820 728L774 681H397V722L289 827V583H750L811 522L775 486H410Z"/></svg>binkeep &middot; press <kbd class="kbd">Ctrl K</kbd> anytime &middot; <a href="guide.html">Guide</a> &middot; <a href="compare.html">binkeep vs Binfera</a> &middot; <a href="https://github.com/kano92-dir/binkeep">GitHub</a></p>
     </section>
 
     <section class="loading" id="loadingState" hidden aria-live="polite">
@@ -218,6 +343,7 @@
       <nav class="tabs" role="tablist" aria-label="Report sections" id="tabs">
         <span class="tab-lens" id="tabLens" aria-hidden="true"></span>
         <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button role="tab" data-tab="behaviour" hidden>Behaviour</button>
         <button role="tab" data-tab="dotnet" hidden>.NET</button>
         <button role="tab" data-tab="android" hidden>Android</button>
         <button role="tab" data-tab="files" hidden>Files</button>
@@ -230,12 +356,18 @@
         <button role="tab" data-tab="hex">Hex</button>
         <button role="tab" data-tab="disasm">Disassembly</button>
         <button role="tab" data-tab="graph">Graph</button>
-        <button role="tab" data-tab="decompiler">Decompiler<span class="soon">Soon</span></button>
+        <button role="tab" data-tab="decompiler">Decompiler</button>
+        <button role="tab" data-tab="calls" hidden>Call map</button>
         <button role="tab" data-tab="yara">YARA</button>
         <button role="tab" data-tab="diff" hidden>Compare</button>
       </nav>
 
       <div class="panel" role="tabpanel" data-panel="overview"></div>
+      <div class="panel" role="tabpanel" data-panel="behaviour" hidden>
+        <p class="muted small" id="behInfo"></p>
+        <div class="progress" id="behProgress" hidden><i></i></div>
+        <div class="beh-list" id="behList"></div>
+      </div>
       <div class="panel" role="tabpanel" data-panel="dotnet" hidden></div>
       <div class="panel" role="tabpanel" data-panel="android" hidden></div>
       <div class="panel" role="tabpanel" data-panel="files" hidden></div>
@@ -268,8 +400,9 @@
           </label>
           <label class="select">
             <span>Sort</span>
-            <select id="fnSort"><option value="va">Address</option><option value="xrefs">Most called</option><option value="size">Largest</option><option value="name">Name</option></select>
+            <select id="fnSort"><option value="va">Address</option><option value="told">Most telling</option><option value="xrefs">Most called</option><option value="size">Largest</option><option value="name">Name</option></select>
           </label>
+          <label class="select" id="fnLibBox" hidden><input type="checkbox" id="fnHideLib"> Hide library code</label>
           <button class="btn" type="button" id="codeRun" hidden>Analyze code</button>
           <span class="muted" id="fnInfo"></span>
         </div>
@@ -299,6 +432,7 @@
           <button class="btn" id="disEntry" type="button">Entry point</button>
           <button class="btn" id="disMain" type="button" title="Skip the compiler's startup code and open the program's own main function (M)">Jump to main</button>
           <button class="btn" id="disGraph" type="button" title="Show this function as a graph (Space)">Graph view</button>
+          <button class="btn" id="disDecompile" type="button" hidden>Decompile</button>
           <span class="muted" id="disInfo"></span>
         </div>
         <p class="keys muted small">Click a line, then <kbd class="kbd">N</kbd> rename function, <kbd class="kbd">;</kbd> comment, <kbd class="kbd">X</kbd> cross-references.</p>
@@ -320,29 +454,63 @@
           </div>
           <button class="btn" id="cfgFit" type="button">Fit</button>
           <button class="btn" id="cfgListing" type="button" title="Back to the listing (Space)">Listing</button>
+          <button class="btn" id="cfgDecompile" type="button" hidden>Decompile</button>
         </div>
         <p class="keys muted small"><span class="cfg-key"><i class="e-true"></i>branch taken</span><span class="cfg-key"><i class="e-false"></i>not taken</span><span class="cfg-key"><i class="e-jmp"></i>always</span> Drag to move, scroll to pan, <kbd class="kbd">Ctrl</kbd> + scroll to zoom. Double-click a line to open it in the listing.</p>
         <div class="cfg-view" id="cfgView" tabindex="0" aria-label="Control flow graph"><div class="cfg-canvas" id="cfgCanvas"></div><canvas class="cfg-mini" id="cfgMini" width="168" height="120" aria-label="Overview of the whole graph, click to move" hidden></canvas></div>
         <span class="muted small" id="cfgInfo"></span>
       </div>
       <div class="panel" role="tabpanel" data-panel="decompiler" hidden>
-        <div class="card soon-card">
-          <span class="soon">Coming soon</span>
-          <h3>Decompiler</h3>
-          <p>Readable C-like code for the selected function, next to the graph and the listing. Like everything else in binkeep, it will run in your browser, so the file still never leaves your computer.</p>
-          <pre class="soon-preview" aria-hidden="true">int sub_401000(char *a1)
-{
-  if (!a1)
-    return -1;
-  return check_key(a1, strlen(a1));
-}</pre>
-          <div class="toolbar">
-            <button class="btn" type="button" data-tab-link="graph">Try the graph view</button>
-            <a class="btn" href="https://github.com/kano92-dir/binkeep" target="_blank" rel="noopener">Star on GitHub to follow progress</a>
-          </div>
+        <div class="toolbar">
+          <form id="decompGoto" class="goto">
+            <label for="decompGotoInput">Function</label>
+            <input id="decompGotoInput" placeholder="address or function name" autocomplete="off" spellcheck="false">
+            <button class="btn" type="submit">Go</button>
+          </form>
+          <button class="btn" id="decompBack" type="button" disabled>Back</button>
+          <button class="btn" id="decompMain" type="button" title="Open the program's own main function">Jump to main</button>
+          <button class="btn" id="decompAsmToggle" type="button" aria-pressed="true" title="Show the assembly next to the code">Assembly</button>
+          <button class="btn" id="decompListing" type="button" disabled>Listing</button>
+          <button class="btn" id="decompGraph" type="button" disabled>Graph view</button>
+          <button class="btn" id="decompCopy" type="button" disabled>Copy</button>
+          <button class="btn" id="decompRun" type="button" aria-pressed="false" aria-controls="runPanel" title="Run this function in an emulator inside this page" disabled>Run</button>
         </div>
+        <p class="keys muted small">Click a line to see its assembly, click a function to open it. <kbd class="kbd">N</kbd> or right-click renames, <kbd class="kbd">;</kbd> comments, <kbd class="kbd">X</kbd> shows who calls this function.</p>
+        <div class="chips" id="decompCaps" hidden></div>
+        <div class="decomp-msg" id="decompMsg" role="status" hidden></div>
+        <div class="card run-panel" id="runPanel" hidden>
+          <form id="runForm" class="goto">
+            <label for="runArgs">Arguments</label>
+            <input id="runArgs" autocomplete="off" spellcheck="false" placeholder='"text", 5, hex:DE AD BE EF, buffer:64'>
+            <button class="btn primary" type="submit">Run</button>
+          </form>
+          <p class="muted small">Runs only this function, step by step, in an emulator inside this page. The program cannot reach your computer, files or the network. Arguments: <code>"text"</code>, <code>L"wide text"</code>, numbers, <code>hex:DEADBEEF</code>, <code>buffer:64</code>.</p>
+          <div id="runResult" role="status"></div>
+        </div>
+        <div class="decomp-view" id="decompView" hidden>
+          <div class="decomp-pane decomp-c" id="decompC" tabindex="0" role="region" aria-label="Decompiled C code"></div>
+          <div class="decomp-pane decomp-asm" id="decompAsm" tabindex="0" role="region" aria-label="Assembly of this function"></div>
+        </div>
+        <span class="muted small" id="decompInfo"></span>
+      </div>
+      <div class="panel" role="tabpanel" data-panel="calls" hidden>
+        <div class="toolbar">
+          <form id="callsGoto" class="goto">
+            <label for="callsGotoInput">Function</label>
+            <input id="callsGotoInput" placeholder="address or function name" autocomplete="off" spellcheck="false">
+            <button class="btn" type="submit">Go</button>
+          </form>
+          <button class="btn" id="callsBack" type="button" disabled>Back</button>
+          <label class="select"><span>Callers</span><select id="callsUp"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
+          <label class="select"><span>Calls</span><select id="callsDown"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+          <button class="btn" id="callsC" type="button">Open C code</button>
+        </div>
+        <p class="keys muted small">Click a function to center it. Functions with a known behaviour come first and carry its name.</p>
+        <div class="calls-view" id="callsView" tabindex="0" role="region" aria-label="Call map"><div class="calls-canvas" id="callsCanvas"></div></div>
+        <span class="muted small" id="callsInfo"></span>
       </div>
       <div class="panel" role="tabpanel" data-panel="yara" hidden>
+        <div class="card" id="familyCard" hidden></div>
         <div class="yara-grid">
           <div class="card yara-editor">
             <div class="card-head"><h2>Rules</h2><span class="muted small">libyara in WebAssembly, runs locally</span></div>
@@ -351,6 +519,7 @@
               <button class="btn btn-primary" type="button" id="yaraRun">Run rules</button>
               <label class="btn" for="yaraFile">Load .yar</label>
               <input type="file" id="yaraFile" class="visually-hidden" accept=".yar,.yara,.txt">
+              <button class="btn" type="button" id="yaraGen" title="Write a rule that finds this file and close relatives">Rule from this file</button>
               <button class="btn" type="button" id="yaraSample">Sample rules</button>
               <span class="muted small" id="yaraStatus">Ctrl+Enter runs</span>
             </div>

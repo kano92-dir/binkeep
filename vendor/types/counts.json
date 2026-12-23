@@ -1,0 +1,10 @@
+{
+ "windowsFunctions": 20570,
+ "windowsTypes": 15559,
+ "constants": 40104,
+ "unixFunctions": 1853,
+ "crtFunctions": 1200,
+ "guids": 15494,
+ "comInterfaces": 7841,
+ "comMethods": 45745
+}

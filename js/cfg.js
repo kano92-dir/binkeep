@@ -6,7 +6,7 @@ const MAX_INSNS = 12000;
 const MAX_BLOCKS = 800;
 
 function directTarget(fam, ins) {
-  const t = operandTarget(fam, ins);
+  const t = ins.goto !== undefined ? ins.goto : operandTarget(fam, ins);
   return t && t.direct && !t.mem ? t.va : null;
 }
 
@@ -34,21 +34,23 @@ export function buildCfg({ engine, model, bytes, start, end = null, isFuncStart 
     let buf = decodeAt(va), bi = 0;
     for (;;) {
       if (insns.has(va)) { leaders.add(va); break; }
+      if (insns.size >= MAX_INSNS) { truncated = true; break; }
       if (bi >= buf.length) { buf = decodeAt(va); bi = 0; if (!buf.length) break; }
       const ins = buf[bi++];
       if (ins.address !== va) { buf = []; continue; }
+      if (end != null && va + ins.size > end) break;
       insns.set(va, ins);
-      const kind = classify(fam, ins.mnemonic);
+      const kind = classify(fam, ins);
       const next = va + ins.size;
       if (kind === 'ret') break;
       if (kind === 'jump') {
         const t = directTarget(fam, ins);
         if (follow(t)) { leaders.add(t); work.push(t); }
-        if (isUnconditionalEnd(fam, ins.mnemonic)) break;
+        if (isUnconditionalEnd(fam, ins)) break;
         if (follow(next)) { leaders.add(next); work.push(next); }
         break;
       }
-      if (isUnconditionalEnd(fam, ins.mnemonic)) break;
+      if (isUnconditionalEnd(fam, ins)) break;
       if (!inRange(next)) break;
       va = next;
     }
@@ -63,18 +65,18 @@ export function buildCfg({ engine, model, bytes, start, end = null, isFuncStart 
     for (;;) {
       const ins = insns.get(cur);
       list.push(ins);
-      const kind = classify(fam, ins.mnemonic);
+      const kind = classify(fam, ins);
       const next = cur + ins.size;
       if (kind === 'ret') break;
       if (kind === 'jump') {
         const t = directTarget(fam, ins);
-        const uncond = isUnconditionalEnd(fam, ins.mnemonic);
+        const uncond = isUnconditionalEnd(fam, ins);
         if (t != null && index.has(t)) succ.push({ to: index.get(t), kind: uncond ? 'jmp' : 'true' });
         else if (t != null) exit = t;
         if (!uncond && index.has(next)) succ.push({ to: index.get(next), kind: 'false' });
         break;
       }
-      if (isUnconditionalEnd(fam, ins.mnemonic)) break;
+      if (isUnconditionalEnd(fam, ins)) break;
       if (!insns.has(next)) break;
       if (index.has(next)) { succ.push({ to: index.get(next), kind: 'jmp' }); break; }
       cur = next;

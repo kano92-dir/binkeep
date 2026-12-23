@@ -2,3 +2,7 @@
 *.png binary
 *.wasm binary
 *.py linguist-detectable=false
+# Byte for byte: the app checks these against manifest.json
+vendor/ghidra/** -text
+*.woff2 binary
+vendor/flirt/*.sig binary

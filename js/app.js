@@ -5,8 +5,11 @@ import { parseResources, parseAuthenticode, verifyDigest } from './parsers/pe-ex
 import { entropy, entropyBlocks, extractStrings, hashes, flagApi, categorize } from './analysis.js';
 import { createDisassembler, classify, isUnconditionalEnd, operandTarget } from './disasm.js';
 import { findMain } from './findmain.js';
+import { goFunctions } from './gotable.js';
 import { parseDotNet } from './dotnet.js';
 import { detectCapabilities } from './capabilities.js';
+import { open7z, is7z } from './sevenzip.js';
+import { unpackUpx } from './upx.js';
 import { isZip, listZip, readEntry, DEFAULT_PASSWORDS } from './zip.js';
 import { isDex, parseDex } from './android.js';
 import { hashLinks, capsCard, dotnetCard, dotnetPanel, loadApk, apkModel, apkStrings, androidCard, androidPanel, filesTable } from './extras.js';
@@ -14,10 +17,29 @@ import { detectPackers } from './packers.js';
 import { analyzeCode, codeSize, decRef } from './codeanalysis.js';
 import { createNotes } from './notes.js';
 import { runYara, SAMPLE_RULES } from './yara.js';
+import { scanFamilies, describeFamily, FAMILY_SOURCE } from './families.js';
 import { buildReport, encodeReport, decodeReport, reportMarkdown } from './report.js';
 import { profileOf, diffProfiles } from './diff.js';
 import { createPalette, fuzzy } from './palette.js';
+import { genericModel, rawCodeModel, RAW_CPUS } from './rawcode.js';
 import { buildCfg, layoutCfg } from './cfg.js';
+import { Decompiler } from './decomp/client.js';
+import { NetClient, wireSource } from './net/view.js';
+import { cpuOf } from './decomp/program.js';
+import { renderCode, codeText } from './decomp/view.js';
+import { linesToText } from './decomp/markup.js';
+import { runCapa } from './capa/features.js';
+import { plainName } from './flirt/sig.js';
+import { openPyInstaller } from './pyinstaller.js';
+import { buildCallGraph, callPath, neighbourhood } from './callgraph.js';
+import { behaviourHtml, bestAddress } from './behaviour.js';
+import { stackStrings, xorStrings } from './hidden.js';
+import { harvestStrings } from './harvest.js';
+import { drawRun, suggestArgs } from './runpanel.js';
+import { parseArgs } from './emuargs.js';
+import { findGuids } from './decomp/types.js';
+import { pickStrings, codePattern, buildRule } from './yaragen.js';
+import { fingerprint, matchFunctions, lineDiff, evenOut, maskRow } from './fndiff.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -65,8 +87,11 @@ const state = {
   caps: null,
   archive: null,
   parent: null,
+  insight: { capa: null, byFn: new Map(), lib: new Map(), hidden: [], graph: null, ctrl: null, busy: '' },
+  calls: { root: null, history: [] },
   dis: { engine: null, enginePromise: null, history: [], start: null, next: null, items: [], sel: null },
   cfg: { graph: null, layout: null, sel: null, busy: 0, history: [], view: { x: 0, y: 0, k: 1 } },
+  decomp: { start: null, lines: null, history: [], engine: null, sel: null, token: null },
 };
 
 /* ---------- File loading ---------- */
@@ -118,22 +143,15 @@ function showLoading(text) {
 
 /* ---------- Analysis ---------- */
 
-function genericModel(bytes, reason) {
-  const magic = [...bytes.subarray(0, 4)].map((b) => hxPad(b, 2)).join(' ');
-  let format = 'Unknown';
-  const m32 = bytes.length >= 4 ? new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, false) : 0;
-  if (m32 === 0xcafebabe) format = 'Java class';
-  else if (bytes[0] === 0x50 && bytes[1] === 0x4b) format = 'ZIP (or APK / JAR / Office)';
-  else if (bytes[0] === 0x4d && bytes[1] === 0x5a) format = 'MZ (DOS stub, no PE header)';
-  else if (bytes[0] === 0x00 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 0x6d) format = 'WebAssembly module';
-  return {
-    format, arch: 'n/a', bits: 0, kind: 'n/a', entry: null,
-    facts: [['Format', format], ['Magic bytes', magic]],
-    mitigations: [], sections: [], imports: [], exports: [], labels: new Map(), iat: new Map(), funcStarts: [], overlay: null,
-    hints: [{ level: 'info', text: reason || 'Not a PE, ELF or Mach-O file. Hex, strings, entropy and YARA still work.' }],
-    warnings: [], disasm: null, vaToOff: () => -1, offToVa: () => null,
-  };
+function rawCodeCard() {
+  const m = state.model, chosen = m.format === 'Raw code';
+  if (state.apk || (!chosen && m.format !== 'Unknown') || state.bytes.length > 16 * 1048576) return '';
+  return `<div class="card"><div class="card-head"><h2>${chosen ? 'Read as another processor' : 'Is this shellcode or a memory dump?'}</h2></div><div class="toolbar">${Object.entries(RAW_CPUS).map(([k, [name]]) => `<button class="btn" type="button" data-rawcode="${k}"${name === m.arch ? ' disabled' : ''}>Read as ${name} code</button>`).join('')}</div><p class="muted small">Opens the bytes in the disassembler, the graph and the decompiler.</p></div>`;
 }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rawcode]');
+  if (b) analyze(state.name, state.bytes.buffer, { raw: true, rawCode: b.dataset.rawcode, parent: state.parent });
+});
 
 function parseAny(bytes) {
   try {
@@ -159,6 +177,7 @@ async function analyze(name, buf, opts = {}) {
   if (!opts.raw && isZip(bytes)) {
     try { return await openZip(name, buf); } catch (err) { console.error(err); }
   }
+  if (!opts.raw && is7z(bytes)) return open7zip(name, buf);
   if (!opts.raw && isDex(bytes)) {
     try { opts = { ...opts, apk: dexOnly(bytes) }; } catch (err) { console.error(err); }
   }
@@ -166,7 +185,7 @@ async function analyze(name, buf, opts = {}) {
   Object.assign(state, {
     name, bytes, hexSel: null, hashes: null, code: null, yara: null, compare: null,
     packing: null, resources: null, signature: null,
-    dotnet: null, apk: opts.apk || null, caps: null, parent: opts.parent || null,
+    dotnet: null, apk: opts.apk || null, caps: null, parent: opts.parent || null, bundle: null,
   });
   $('#archive').hidden = true;
   state.codeRun = { ctrl: null, running: false };
@@ -174,10 +193,16 @@ async function analyze(name, buf, opts = {}) {
   if (state.iconUrl) { URL.revokeObjectURL(state.iconUrl); state.iconUrl = null; }
   resetDisasm();
   resetCfg();
+  resetDecompiler();
+  resetInsight();
 
   showLoading('Parsing headers...');
   await tick();
-  const model = parseAny(bytes);
+  const model = opts.rawCode ? rawCodeModel(bytes, opts.rawCode) : parseAny(bytes);
+  if (model.sections.length && !opts.rawCode) {
+    try { state.bundle = await openPyInstaller(bytes); } catch (err) { console.error(err); }
+    if (state.bundle) model.hints.unshift({ level: 'warn', text: `Made with PyInstaller: a Python ${state.bundle.python} program packed into one file. The real program is in the Files tab, not in this code.` });
+  }
   if (state.apk) {
     apkModel(state.apk, model);
     if (!state.apk.entries.length) { model.format = 'Android DEX'; model.kind = 'Android bytecode'; model.facts[0] = ['Format', 'Android DEX']; }
@@ -185,8 +210,11 @@ async function analyze(name, buf, opts = {}) {
   if (model.pe) {
     try { state.dotnet = parseDotNet(bytes, model); } catch (err) { console.error(err); }
   }
+  // Go programs carry their own function names, even when stripped.
+  for (const [va, fn] of goFunctions(model, bytes)) if (!model.labels.has(va) || model.labels.get(va) === 'entry') model.labels.set(va, fn);
   sectionEntropies(model, bytes);
   state.model = model;
+  $('#disDecompile').hidden = $('#cfgDecompile').hidden = !canDecompile();
 
   showLoading('Measuring entropy and extracting strings...');
   await tick();
@@ -220,10 +248,13 @@ async function analyze(name, buf, opts = {}) {
   $('[data-tab="resources"]').hidden = !state.resources?.items.length;
   $('[data-tab="dotnet"]').hidden = !state.dotnet;
   $('[data-tab="android"]').hidden = !state.apk;
-  $('[data-tab="files"]').hidden = !state.apk?.entries.length;
+  const packed = state.apk?.entries.length ? state.apk.entries : state.bundle?.entries;
+  $('[data-tab="files"]').hidden = !packed;
+  state.net?.stop();
+  state.net = null;
   $('[data-panel="dotnet"]').innerHTML = state.dotnet ? dotnetPanel(state.dotnet) : '';
   $('[data-panel="android"]').innerHTML = state.apk ? androidPanel(state.apk) : '';
-  $('[data-panel="files"]').innerHTML = state.apk?.entries.length ? `<div class="card"><div class="card-head"><h2>Files in this app</h2><span class="muted small">${state.apk.entries.length.toLocaleString()} files · open native libraries and DEX files on their own</span></div>${filesTable(state.apk.entries)}</div>` : '';
+  $('[data-panel="files"]').innerHTML = packed ? `<div class="card"><div class="card-head"><h2>Files in this ${state.apk ? 'app' : 'program'}</h2><span class="muted small">${packed.length.toLocaleString()} files · ${state.apk ? 'open native libraries and DEX files on their own' : 'the author\'s own scripts come first'}</span></div>${filesTable(packed)}</div>` : '';
   const back = $('#archiveBack');
   back.hidden = !state.parent;
   if (state.parent) back.textContent = `\u2190 ${state.parent.name}`;
@@ -264,6 +295,7 @@ async function analyze(name, buf, opts = {}) {
     }).catch(() => {});
   }
   maybeAutoAnalyze();
+  findFamilies();
   if (store.get(YARA_KEY)?.trim()) runYaraNow(true);
 }
 
@@ -426,11 +458,14 @@ function briefItems() {
   // Hidden code
   const p = state.packing;
   if (p && m.disasm) {
-    if (p.packers.length) items.push({ lv: 'bad', text: `Packed with ${p.packers.map((x) => x.name).join(', ')}`, sub: 'The real code is compressed or encrypted and only appears when the program runs.' });
+    if (p.packers.length) items.push({ lv: 'bad', text: `Packed with ${p.packers.map((x) => x.name).join(', ')}`, sub: canUnpack() ? 'The real program is packed inside. binkeep can unpack it, see the Packing card.' : 'The real code is compressed or encrypted and only appears when the program runs.', tab: 'overview' });
     else if (p.verdict === 'likely') items.push({ lv: 'warn', text: 'Looks packed or encrypted', sub: 'Part of the real code may be hidden until it runs.' });
     else if (p.verdict === 'maybe') items.push({ lv: 'warn', text: 'Might be packed' });
     else items.push({ lv: 'ok', text: 'Not packed, the code can be read as is' });
   }
+  // Known malware
+  if (state.families?.length) for (const f of state.families.slice(0, 4)) items.unshift({ lv: 'bad', ...describeFamily(f), tab: 'yara' });
+  else if (state.families) items.push({ lv: 'ok', text: `No match among ${FAMILY_SOURCE.rules} known malware rules`, sub: 'This does not prove the file is safe. New or changed malware is not in the list.', tab: 'yara' });
   // What it can do
   const cats = new Set(flaggedImports().map((f) => f.cat));
   const caps = Object.entries(CAPS).filter(([c]) => cats.has(c));
@@ -533,7 +568,9 @@ const TIPS = {
   'tab:hex': 'The raw bytes of the file, exactly as stored on disk.',
   'tab:disasm': 'The machine code translated into readable processor instructions (assembly).',
   'tab:graph': 'One function drawn as blocks and arrows, so you can follow its if/else paths and loops.',
-  'tab:decompiler': 'Coming soon: the machine code turned back into something that reads like C.',
+  'tab:behaviour': 'What the code can do, found with the capa rules, with a link to the exact line that does it.',
+  'tab:calls': 'Which function calls which, drawn around the function you pick.',
+  'tab:decompiler': 'The machine code turned back into readable C, next to the assembly it came from.',
   'tab:yara': 'YARA rules are patterns that security researchers write to recognize known malware. Paste rules here and see which ones match this file.',
   'tab:diff': 'What changed between this file and a second one you opened.',
   // labels and headings
@@ -652,7 +689,7 @@ function renderOverview() {
     : '';
 
   const extra = state.dotnet ? dotnetCard(state.dotnet) : state.apk?.manifest ? androidCard(state.apk) : '';
-  $('[data-panel="overview"]').innerHTML = `
+  $('[data-panel="overview"]').innerHTML = `${rawCodeCard()}
     <div class="${extra ? 'grid-2' : ''}">
       <div class="card" id="capsCard">${capsCard(state.caps)}</div>
       ${extra ? `<div class="card">${extra}</div>` : ''}
@@ -684,7 +721,7 @@ function renderPackingCard() {
   let body;
   if (p.packers.length) {
     body = `<div class="verdict bad"><b>${esc(p.packers.map((x) => x.name).join(', '))}</b><span>Packed or protected. Static analysis will mostly see the unpacking stub.</span></div>
-      <ul class="hints">${p.packers.flatMap((x) => x.evidence.map((e) => `<li><span class="chip warn">${esc(x.name)}</span><span>${esc(e)}</span></li>`)).join('')}</ul>`;
+      <ul class="hints">${p.packers.flatMap((x) => x.evidence.map((e) => `<li><span class="chip warn">${esc(x.name)}</span><span>${esc(e)}</span></li>`)).join('')}</ul>${canUnpack() ? '<button class="btn primary" type="button" data-unpack>Unpack and open the real program</button>' : ''}`;
   } else if (p.verdict === 'likely' || p.verdict === 'maybe') {
     body = `<div class="verdict ${p.verdict === 'likely' ? 'bad' : 'warn'}"><b>${p.verdict === 'likely' ? 'Likely packed' : 'Possibly packed'}</b><span>No known packer signature, but the layout looks unusual.</span></div>
       <ul class="hints">${p.reasons.map((r) => `<li><span class="chip warn">why</span><span>${esc(r)}</span></li>`).join('')}</ul>`;
@@ -693,6 +730,8 @@ function renderPackingCard() {
   }
   el.innerHTML = `<div class="card-head"><h2>Packing</h2><span class="muted small">signatures and heuristics</span></div>${body}`;
 }
+
+const canUnpack = () => state.packing?.packers.some((x) => x.name === 'UPX') && /^(PE|ELF)/.test(state.model.format);
 
 function renderSignatureCard() {
   const el = $('#sigCard');
@@ -760,7 +799,7 @@ function renderNotesCard() {
   const names = Object.entries(n.names), comments = Object.entries(n.comments);
   el.hidden = !names.length && !comments.length;
   if (el.hidden) return;
-  const row = (va, text, kind) => `<li><button class="link mono" data-dis="${va}">${hx(va)}</button><span class="chip">${kind}</span><span>${esc(text)}</span></li>`;
+  const row = (va, text, kind) => `<li><button class="link mono" data-dis="${esc(va)}">${hx(va)}</button><span class="chip">${kind}</span><span>${esc(text)}</span></li>`;
   el.innerHTML = `<div class="card-head"><h2>Your notes</h2><span class="muted small">saved in this browser for this file</span></div>
     <ul class="hints notes-list">${names.map(([va, t]) => row(va, t, 'name')).join('')}${comments.map(([va, t]) => row(va, t, 'comment')).join('')}</ul>`;
 }
@@ -1066,9 +1105,9 @@ function virtualList(container, { count, rowHeight, render }) {
 
 let strCat = '';
 function setupStrings() {
-  const cats = ['', 'url', 'ip', 'path', 'registry', 'module'];
+  const cats = ['', 'url', 'ip', 'path', 'registry', 'module', ...(state.insight.hidden.length ? ['hidden'] : [])];
   const counts = {};
-  for (const s of state.strings) if (s.cat) counts[s.cat] = (counts[s.cat] || 0) + 1;
+  for (const s of state.strings.concat(state.insight.hidden)) if (s.cat) counts[s.cat] = (counts[s.cat] || 0) + 1;
   strCat = '';
   $('#strCats').innerHTML = cats.map((c) => `<button class="chip" type="button" data-cat="${c}" aria-pressed="${c === ''}">${c || 'all'}${c ? ` · ${counts[c] || 0}` : ''}</button>`).join('');
   $('#strRefOnly').checked = false;
@@ -1091,7 +1130,7 @@ function drawStrings() {
   if (qRaw) {
     try { re = new RegExp(qRaw, 'i'); } catch { re = new RegExp(qRaw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); }
   }
-  const list = state.strings.filter((s) => (!enc || s.enc === enc) && (!strCat || s.cat === strCat) && (!re || re.test(s.text)) && (!refOnly || strRefs(s)));
+  const list = state.strings.concat(state.insight.hidden).filter((s) => (!enc || s.enc === enc) && (!strCat || s.cat === strCat) && (!re || re.test(s.text)) && (!refOnly || strRefs(s)));
   $('#strCount').textContent = `${list.length.toLocaleString()} of ${state.strings.length.toLocaleString()}`;
   state.strList = virtualList($('#strList'), {
     count: list.length,
@@ -1101,7 +1140,7 @@ function drawStrings() {
       const row = document.createElement('div');
       if (s.off >= 0) { row.dataset.hex = s.off; row.dataset.len = s.len; }
       const refs = s.off >= 0 ? strRefs(s) : null;
-      row.innerHTML = `<span class="s-off">${s.off >= 0 ? hxPad(s.off) : '-'}</span><span class="s-enc">${s.enc}</span><span class="s-cat">${s.cat ? `<span class="chip info">${s.cat}</span>` : ''}</span><span class="s-refs">${refs ? `<button class="refs" type="button" data-strref="${s.off}">${refs.length} ref${refs.length > 1 ? 's' : ''}</button>` : ''}</span><span class="s-text">${esc(s.text)}</span>`;
+      row.innerHTML = `<span class="s-off">${s.off >= 0 ? hxPad(s.off) : '-'}</span><span class="s-enc">${s.enc}</span><span class="s-cat">${s.cat ? `<span class="chip info">${s.cat}</span>` : ''}</span><span class="s-refs">${refs ? `<button class="refs" type="button" data-strref="${s.off}">${refs.length} ref${refs.length > 1 ? 's' : ''}</button>` : ''}</span><span class="s-text">${esc(s.text)}${s.how ? ` <span class="chip warn">${s.how === 'xor' ? `XOR key ${hx(s.key)}` : s.how === 'run' ? `appears when ${esc(funcName(s.va))} runs` : `built on the stack in ${esc(funcName(s.fn))}`}</span>` : ''}</span>`;
       return row;
     },
   });
@@ -1231,6 +1270,7 @@ async function runCodeAnalysis() {
   state.strList?.refresh();
   drawImports();
   if (state.dis.items.length) rerenderDisasm();
+  runInsight();
 }
 
 function renderFunctionsStatus() {
@@ -1238,7 +1278,7 @@ function renderFunctionsStatus() {
   const info = $('#fnInfo'), btn = $('#codeRun'), prog = $('#codeProgress');
   prog.hidden = !state.codeRun.running;
   btn.hidden = true;
-  if (!m.disasm) { info.textContent = `Function analysis needs x86, x64, ARM or ARM64 code. This file is ${m.format} / ${m.arch}.`; return; }
+  if (!m.disasm) { info.textContent = `Function analysis needs x86, x64, ARM, ARM64 or MIPS32 code. This file is ${m.format} / ${m.arch}.`; return; }
   if (state.codeRun.running) { info.textContent = 'Analyzing code...'; return; }
   if (state.code) {
     const c = state.code;
@@ -1268,8 +1308,10 @@ function drawFunctions() {
   const sort = $('#fnSort').value;
   let list = c.functions;
   if (q) list = list.filter((f) => funcName(f.va).toLowerCase().includes(q) || f.va.toString(16).includes(q.replace(/^0x/, '')));
+  if ($('#fnHideLib').checked) list = list.filter((f) => !state.insight.lib.has(f.va) && !f.thunk);
   list = [...list];
-  if (sort === 'xrefs') list.sort((a, b) => b.xrefs - a.xrefs || a.va - b.va);
+  if (sort === 'told') { const t = new Map(list.map((f) => [f, tellingScore(f.va)])); list.sort((a, b) => t.get(b) - t.get(a) || b.xrefs - a.xrefs); }
+  else if (sort === 'xrefs') list.sort((a, b) => b.xrefs - a.xrefs || a.va - b.va);
   else if (sort === 'size') list.sort((a, b) => b.size - a.size);
   else if (sort === 'name') list.sort((a, b) => funcName(a.va).localeCompare(funcName(b.va)));
   const w = state.model.bits === 64 ? 12 : 8;
@@ -1286,7 +1328,7 @@ function drawFunctions() {
       const f = list[i - 1];
       const user = !!state.notes.name(f.va);
       row.dataset.dis = f.va;
-      row.innerHTML = `<span class="f-addr">${hxPad(f.va, w)}</span><span class="f-name${user ? ' user' : ''}${f.thunk ? ' thunk' : ''}">${esc(funcName(f.va))}</span><span class="f-size">${f.size ? f.size.toLocaleString() : ''}</span><span class="f-x">${f.xrefs ? `<button class="refs" type="button" data-xref="${f.va}">${f.xrefs}</button>` : '<span class="muted">0</span>'}</span><span class="f-c">${f.calls || ''}</span>`;
+      row.innerHTML = `<span class="f-addr">${hxPad(f.va, w)}</span><span class="f-name${user ? ' user' : ''}${f.thunk ? ' thunk' : ''}">${esc(funcName(f.va))}${state.insight.lib.has(f.va) ? ' <span class="chip">library</span>' : ''}${(state.insight.byFn.get(f.va) || []).slice(0, 3).map((n) => ` <span class="chip info">${esc(n)}</span>`).join('')}</span><span class="f-size">${f.size ? f.size.toLocaleString() : ''}</span><span class="f-x">${f.xrefs ? `<button class="refs" type="button" data-xref="${f.va}">${f.xrefs}</button>` : '<span class="muted">0</span>'}</span><span class="f-c">${f.calls || ''}</span>`;
       return row;
     },
   });
@@ -1312,7 +1354,7 @@ function renderResources() {
     <details class="mf"><summary class="link small">Show XML</summary><pre>${esc(mf.text)}</pre></details></div>` : '';
   const embedded = r.items.filter((x) => x.magic?.level === 'bad');
   const rows = r.items.map((x, i) => `<tr>
-      <td>${esc(x.typeName)}</td><td class="mono">${esc(String(x.name))}</td><td class="num">${x.lang}</td>
+      <td>${esc(x.typeName)}</td><td class="mono">${esc(String(x.name))}</td><td class="num">${esc(x.lang)}</td>
       <td class="num">${x.size.toLocaleString()}</td>
       <td class="num">${x.valid ? entropyBar(x.entropy) : '<span class="muted">outside file</span>'}</td>
       <td>${x.magic ? `<span class="chip ${x.magic.level}">${esc(x.magic.name)}</span>` : ''}</td>
@@ -1335,8 +1377,9 @@ function saveResource(i) {
 
 function resetDisasm() {
   const d = state.dis;
+  state.dis = { engine: null, enginePromise: null, history: [], start: null, next: null, items: [], sel: null, main: undefined };
   if (d.engine) { try { d.engine.close(); } catch { /* closed */ } }
-  Object.assign(d, { engine: null, enginePromise: null, history: [], start: null, next: null, items: [], sel: null, main: undefined });
+  else d.enginePromise?.then((engine) => engine.close()).catch(() => {});
   $('#disList').innerHTML = '';
   $('#disMore').hidden = true;
   $('#disBack').disabled = true;
@@ -1347,7 +1390,9 @@ async function getEngine() {
   if (d.engine) return d.engine;
   if (!d.enginePromise) d.enginePromise = createDisassembler(state.model.disasm);
   try {
-    d.engine = await d.enginePromise;
+    const engine = await d.enginePromise;
+    if (d !== state.dis) throw new DOMException('File changed', 'AbortError');
+    d.engine = engine;
   } catch (err) {
     d.enginePromise = null;
     throw err;
@@ -1367,7 +1412,7 @@ async function openDisasm(va, push = true, focus = null) {
   const list = $('#disList');
   if (state.tab !== 'disasm') selectTab('disasm', false);
   if (!m.disasm) {
-    list.innerHTML = `<div class="empty-note">Disassembly is available for x86, x64, ARM and ARM64 code. This file is ${esc(m.format)} / ${esc(m.arch)}.</div>`;
+    list.innerHTML = `<div class="empty-note">Disassembly is available for x86, x64, ARM, ARM64 and MIPS32 code. This file is ${esc(m.format)} / ${esc(m.arch)}.</div>`;
     $('#disInfo').textContent = '';
     return;
   }
@@ -1408,7 +1453,7 @@ function appendDisasm(va, count) {
   const m = state.model;
   const d = state.dis;
   const eng = d.engine;
-  const step = eng.family === 'x86' ? 1 : 4;
+  const step = eng.step;
   const out = [];
   let cur = va, badRun = 0;
   // Capstone stops at the first undecodable bytes: show them as (bad), step
@@ -1481,7 +1526,7 @@ function renderItems(insns) {
       }
     }
     html.push(renderInsn(insn));
-    if (isUnconditionalEnd(eng.family, insn.mnemonic)) html.push('<div class="d-sep"></div>');
+    if (isUnconditionalEnd(eng.family, insn)) html.push('<div class="d-sep"></div>');
   }
   return html.join('');
 }
@@ -1490,7 +1535,7 @@ function renderItems(insns) {
 function insnNote(insn) {
   const m = state.model;
   const fam = state.dis.engine.family;
-  const kind = classify(fam, insn.mnemonic);
+  const kind = insn.look ?? classify(fam, insn);
   const target = operandTarget(fam, insn);
   let comment = '', cmtClass = '';
   let linkVa = null;
@@ -1574,19 +1619,24 @@ const MAIN_HOW = {
 };
 
 // Open the program's own main function instead of the compiler's startup code.
-async function jumpToMain() {
-  const m = state.model;
-  if (!m?.disasm) { openDisasm(defaultDisasmVa()); return; }
-  const d = state.dis;
+async function locateMain() {
+  const m = state.model, d = state.dis;
+  if (!m?.disasm || m.format === 'Raw code') return null;
   if (d.main === undefined) {
     let eng;
-    try { eng = await getEngine(); } catch { openDisasm(defaultDisasmVa()); return; }
+    try { eng = await getEngine(); } catch { return null; }
     try { d.main = findMain({ engine: eng, model: m, bytes: state.bytes }); } catch (err) { console.error(err); d.main = null; }
     if (d.main && (!m.labels.has(d.main.va) || m.labels.get(d.main.va) === 'entry') && !state.notes.name(d.main.va)) {
       m.labels.set(d.main.va, d.main.name);
       if (state.fnList) drawFunctions();
     }
   }
+  return d.main;
+}
+
+async function jumpToMain() {
+  const m = state.model, d = state.dis;
+  await locateMain();
   if (!d.main) {
     toast(m.kind === 'DLL' ? 'DLLs have no main function, showing the entry point instead.' : 'Could not find main in this file, showing the entry point instead.');
     openDisasm(defaultDisasmVa());
@@ -1604,7 +1654,7 @@ function wordAt(e) {
   let node, off;
   if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(e.clientX, e.clientY); node = p?.offsetNode; off = p?.offset; }
   else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); node = r?.startContainer; off = r?.startOffset; }
-  if (!node || node.nodeType !== 3 || !node.parentElement?.closest('.d-mnem, .d-ops, .d-label')) return '';
+  if (!node || node.nodeType !== 3 || !node.parentElement?.closest('.d-mnem, .d-ops, .d-label, .c-src')) return '';
   const t = node.data, w = /[A-Za-z0-9_.$@?]/;
   let a = off, b = off;
   while (a > 0 && w.test(t[a - 1])) a--;
@@ -1619,7 +1669,7 @@ function highlightToken(root, word) {
   const isW = (c) => c != null && /[A-Za-z0-9_.$@?]/.test(c);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n && ranges.length < 3000; n = walker.nextNode()) {
-    if (!n.parentElement.closest('.d-mnem, .d-ops, .d-label')) continue;
+    if (!n.parentElement.closest('.d-mnem, .d-ops, .d-label, .c-src')) continue;
     const t = n.data;
     for (let i = t.indexOf(word); i >= 0; i = t.indexOf(word, i + word.length)) {
       if (isW(t[i - 1]) || isW(t[i + word.length])) continue;
@@ -1631,6 +1681,321 @@ function highlightToken(root, word) {
   }
   CSS.highlights.set('binkeep-tok', new Highlight(...ranges));
 }
+
+/* ---------- Decompiler ---------- */
+
+const ASM_KEY = 'binkeep.decompAsm';
+const ASM_LIMIT = 6000;
+
+function canDecompile() {
+  return !!state.model && !!cpuOf(state.model) && !state.model.pe?.dirs?.[14]?.rva;
+}
+
+function decompMessage(text, { busy = false, retry = null } = {}) {
+  const box = $('#decompMsg');
+  box.replaceChildren();
+  box.hidden = !text;
+  if (!text) return;
+  if (busy) { const s = document.createElement('span'); s.className = 'spinner'; box.append(s); }
+  box.append(text);
+  if (retry) {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.type = 'button';
+    b.textContent = retry.label;
+    b.addEventListener('click', retry.run);
+    box.append(b);
+  }
+}
+
+function showDecompCode(on) {
+  $('#decompView').hidden = !on;
+  $('#decompListing').disabled = $('#decompGraph').disabled = $('#decompCopy').disabled = $('#decompRun').disabled = !on;
+  $('#runPanel').hidden = !on || $('#decompRun').getAttribute('aria-pressed') !== 'true';
+}
+
+function resetDecompiler() {
+  state.guids = null;
+  state.decomp.engine?.close();
+  state.decomp = { start: null, lines: null, history: [], engine: null, sel: null, token: null };
+  $('#decompGotoInput').value = '';
+  $('#decompInfo').textContent = '';
+  $('#decompBack').disabled = true;
+  $('#decompC').replaceChildren();
+  $('#decompAsm').replaceChildren();
+  decompMessage('');
+  showDecompCode(false);
+}
+
+$('#decompRun').addEventListener('click', () => {
+  const on = $('#runPanel').hidden;
+  $('#decompRun').setAttribute('aria-pressed', String(on));
+  $('#runPanel').hidden = !on;
+  if (on) $('#runArgs').focus();
+});
+
+$('#runForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = state.decomp, start = d.start, out = $('#runResult');
+  if (!d.lines) return;
+  let args;
+  try { args = parseArgs($('#runArgs').value); } catch (err) { out.textContent = err.message; return; }
+  out.innerHTML = '<span class="spinner inline"></span>Running...';
+  try {
+    const r = await ensureEngine().emulate(start, args);
+    if (state.decomp !== d || d.start !== start) return;
+    drawRun(out, r, {
+      whereIs: (va) => state.model.sections.find((s) => s.va && va >= s.va && va < s.va + Math.max(s.vsize || 0, s.size))?.name || '',
+      save: (w) => download(`memory_${w.va.toString(16)}.bin`, w.bytes, 'application/octet-stream'),
+    });
+  } catch (err) {
+    if (err.name !== 'AbortError' && state.decomp === d && d.start === start) out.textContent = `Could not run it: ${err.message}`;
+  }
+});
+
+function parseFunctionAddress(text) {
+  const n = parseNum(text);
+  if (/^0x|^\d+$/i.test(text)) return n;
+  const query = text.toLowerCase();
+  const fn = state.code?.functions.find((f) => funcName(f.va).toLowerCase() === query);
+  if (fn) return fn.va;
+  for (const [va, name] of state.model.labels) if (name.toLowerCase() === query) return va;
+  return n;
+}
+
+// Names shown in the C view: the user's names first, then the file's, then the engine's.
+function decompNames(start) {
+  const program = state.decomp.engine.program || { vaByName: new Map(), shown: new Map(), libs: new Map() };
+  return {
+    func(engineName) {
+      const m = /^sub_([0-9a-f]+)$/.exec(engineName);
+      const va = m ? parseInt(m[1], 16) : program.vaByName.get(engineName) ?? null;
+      const api = program.shown.get(engineName);
+      if (api) return { text: (va != null && state.notes.name(va)) || api, va: null, title: program.libs.get(engineName) || api };
+      return { text: va == null ? engineName : funcName(va), va };
+    },
+    variable: (key) => state.notes.variable(key.startsWith('data_') ? 0 : start, key) || (key.startsWith('data_') && state.guids?.get(parseInt(key.slice(5), 16))) || key,
+    funcAt: (va) => (fnAt(va) ? funcName(va) : ''),
+    comment: (va) => state.notes.comment(va),
+    string: (va) => state.stringByOff.get(state.model.vaToOff(va))?.text.slice(0, 300) || '',
+    hasBytes: (va) => state.model.sections.some((s) => s.va && va >= s.va && va < s.va + s.size),
+  };
+}
+
+async function openDecompiler(va, { push = true, ms } = {}) {
+  const { model, bytes, decomp: d } = state;
+  const job = d.job = {};
+  const stale = () => state.decomp !== d || d.job !== job;
+  if (state.tab !== 'decompiler') selectTab('decompiler', false);
+  $('#decompGoto').hidden = !canDecompile();
+  if (!canDecompile()) {
+    showDecompCode(false);
+    decompMessage(model.pe?.dirs?.[14]?.rva
+      ? 'This is a .NET program. Its code is not native: open the .NET tab to read it as C#.'
+      : `The decompiler supports x86, x64, ARM, Thumb, ARM64 and MIPS32 code. This file is ${model.format} / ${model.arch}.`);
+    return;
+  }
+  const sec = va == null ? null : model.sections.find((s) => s.x && va >= s.va && va - s.va < s.size);
+  if (!sec || model.vaToOff(va) < 0) {
+    showDecompCode(false);
+    decompMessage(va == null ? 'No entry point or code section found.' : `${hx(va)} is not inside code in this file.`);
+    return;
+  }
+  d.engine?.cancel();
+  showDecompCode(false);
+  decompMessage(d.engine?.session ? 'Decompiling...' : 'Loading the decompiler (about 3 MB, once)...', { busy: true });
+  while (state.codeRun.running && !stale()) await new Promise((r) => setTimeout(r, 60));
+  if (stale()) return;
+
+  const f = containingFunc(va);
+  const start = f && f.va >= sec.va && va - f.va < Math.max(f.size, 1) ? f.va : va;
+  if (push && d.start != null && d.start !== start) d.history.push(d.start);
+  $('#decompBack').disabled = !d.history.length;
+  $('#decompGotoInput').value = hx(start);
+  try {
+    ensureEngine();
+    const t0 = performance.now();
+    const lines = await d.engine.decompile(start, ms);
+    if (stale()) return;
+    const asm = await getEngine();
+    if (stale()) return;
+    Object.assign(d, { start, lines, sel: null, token: null, ms: Math.round(performance.now() - t0) });
+    decompMessage('');
+    showDecompCode(true);
+    drawDecompAsm(asm, start, f && f.va === start ? f.size : 0, sec);
+    drawDecompCode();
+    $('#decompC').scrollTo(0, 0);
+    $('#decompAsm').scrollTo(0, 0);
+    if (d.argsFor !== start) { d.argsFor = start; $('#runArgs').value = suggestArgs(lines.map((l) => l.tokens.map((t) => t.text).join('')).join(' ').split('{')[0]); $('#runResult').replaceChildren(); }
+    if (va !== start) selectAsm(va, true);
+    scrollToPanel('decompiler');
+  } catch (err) {
+    if (stale() || err.name === 'AbortError') return;
+    console.error(err);
+    d.start = start;
+    decompMessage(err.timeout
+      ? `${funcName(start)} is very large and did not finish in time. ${err.message}`
+      : `Could not decompile ${funcName(start)}: ${err.message}`,
+    { retry: err.timeout ? { label: 'Try for up to 3 minutes', run: () => openDecompiler(start, { push: false, ms: 180000 }) } : null });
+  }
+}
+
+// Built once per file, and again when the code analysis or library names changed.
+function ensureEngine() {
+  const d = state.decomp;
+  if (!d.engine || d.engineCode !== state.code || d.engineLib !== state.insight.lib) {
+    d.engine?.close();
+    d.engine = new Decompiler({ bytes: state.bytes, model: state.model, code: state.code, strings: state.strings });
+    d.engineCode = state.code;
+    d.engineLib = state.insight.lib;
+  }
+  return d.engine;
+}
+
+function drawDecompCaps() {
+  const names = state.insight.byFn.get(state.decomp.start) || [], box = $('#decompCaps');
+  box.hidden = !names.length || $('#decompView').hidden;
+  box.innerHTML = names.map((n) => `<button class="chip info" type="button" data-cap="${esc(n)}" title="Go to the line that does this">${esc(n)}</button>`).join('');
+}
+$('#decompCaps').addEventListener('click', (e) => {
+  const name = e.target.closest('[data-cap]')?.dataset.cap;
+  const at = state.insight.capa?.find((h) => h.name === name)?.at.filter((a) => a.fn === state.decomp.start) || [];
+  if (at.length) selectAsm(bestAddress(at[0]), true);
+});
+
+function drawDecompCode() {
+  const d = state.decomp;
+  if (!d.lines) return;
+  drawDecompCaps();
+  renderCode($('#decompC'), d.lines, decompNames(d.start));
+  d.lineOf = new Map();
+  d.lines.forEach((l, i) => { for (const va of l.vas) if (!d.lineOf.has(va)) d.lineOf.set(va, i); else if (d.lines[i].vas.length < d.lines[d.lineOf.get(va)].vas.length) d.lineOf.set(va, i); });
+  $('#decompInfo').textContent = `${funcName(d.start)}, ${d.lines.length.toLocaleString()} lines. Names and types are the decompiler's best guess.`;
+  if (d.sel != null) selectCodeLine(d.sel, false);
+}
+
+function drawDecompAsm(eng, start, size, sec) {
+  const m = state.model;
+  // Without known bounds, cover every address the C code refers to.
+  const lastVa = state.decomp.lines.reduce((n, l) => l.vas.reduce((x, v) => Math.max(x, v), n), start);
+  const end = Math.min(size ? start + size : lastVa + 16, sec.va + sec.size);
+  const items = [];
+  let cur = start;
+  while (cur < end && items.length < ASM_LIMIT) {
+    const off = m.vaToOff(cur);
+    let got = [];
+    try { got = eng.disasm(state.bytes.subarray(off, off + Math.min(0x1800, end - cur)), cur, 0); } catch { got = []; }
+    if (!got.length) { cur += eng.step; continue; }
+    items.push(...got);
+    cur = got[got.length - 1].address + got[got.length - 1].size;
+  }
+  $('#decompAsm').innerHTML = renderItems(items);
+}
+
+function selectCodeLine(i, scrollAsm = true) {
+  const d = state.decomp;
+  d.sel = i;
+  $$('#decompView .sel').forEach((e) => e.classList.remove('sel'));
+  $(`#decompC .c-line[data-i="${i}"]`)?.classList.add('sel');
+  let first = null;
+  for (const va of [...(d.lines[i]?.vas || [])].sort((a, b) => a - b)) {
+    const row = $(`#decompAsm .d-row[data-va="${va}"]`);
+    if (row) { row.classList.add('sel'); first ??= row; }
+  }
+  if (first && scrollAsm) centerIn($('#decompAsm'), first);
+}
+
+function selectAsm(va, scrollBoth = false) {
+  const i = state.decomp.lineOf?.get(va);
+  if (i != null) {
+    selectCodeLine(i, scrollBoth);
+    centerIn($('#decompC'), $(`#decompC .c-line[data-i="${i}"]`));
+  } else $$('#decompView .sel').forEach((e) => e.classList.remove('sel'));
+  $(`#decompAsm .d-row[data-va="${va}"]`)?.classList.add('sel');
+}
+
+// scrollIntoView would also move the page.
+function centerIn(box, el) {
+  if (!el || !box.clientHeight) return;
+  const y = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+  if (y < 0 || y > box.clientHeight - 30) box.scrollTop += y - box.clientHeight / 2;
+}
+
+function renameInDecomp() {
+  const d = state.decomp;
+  const t = d.token?.isConnected ? d.token : null;
+  if (t?.dataset.key) {
+    if (!state.hashes) { toast('Still hashing the file, try again in a moment.'); return; }
+    const key = t.dataset.key, scope = key.startsWith('data_') ? 0 : d.start;
+    openEditor(`Rename ${key}`, state.notes.variable(scope, key), t, (v) => { state.notes.setVariable(scope, key, v); drawDecompCode(); });
+    return;
+  }
+  const va = t?.dataset.what === 'func' ? Number(t.dataset.va) : d.start;
+  editName(va, t || $('#decompC'));
+}
+
+function setAsmPane(on) {
+  $('#decompView').classList.toggle('no-asm', !on);
+  $('#decompAsmToggle').setAttribute('aria-pressed', String(on));
+  store.set(ASM_KEY, on ? '1' : '0');
+}
+setAsmPane(store.get(ASM_KEY) !== '0');
+$('#decompAsmToggle').addEventListener('click', () => setAsmPane($('#decompView').classList.contains('no-asm')));
+
+$('#decompC').addEventListener('click', (e) => {
+  const row = e.target.closest('.c-line');
+  if (!row) return;
+  const tok = e.target.closest('.c-src > *');
+  state.decomp.token = tok;
+  const link = e.target.closest('.c-link');
+  if (link && !e.altKey) {
+    const va = Number(link.dataset.va);
+    if (link.dataset.what === 'func') { if (va !== state.decomp.start) openDecompiler(va); }
+    else { selectTab('hex'); gotoHex(state.model.vaToOff(va), 8); }
+    return;
+  }
+  selectCodeLine(Number(row.dataset.i));
+  highlightToken($('#decompC'), tok?.textContent.trim() || '');
+});
+$('#decompC').addEventListener('contextmenu', (e) => {
+  const tok = e.target.closest('.c-link, [data-key]');
+  if (!tok) return;
+  e.preventDefault();
+  state.decomp.token = tok;
+  renameInDecomp();
+});
+$('#decompAsm').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  const row = e.target.closest('.d-row[data-va]');
+  if (row) selectAsm(Number(row.dataset.va));
+});
+$('#decompGoto').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const va = parseFunctionAddress($('#decompGotoInput').value.trim());
+  if (!Number.isSafeInteger(va) || va < 0) { toast('Enter a hex address or a function name.'); return; }
+  openDecompiler(va);
+});
+$('#decompBack').addEventListener('click', () => {
+  const prev = state.decomp.history.pop();
+  if (prev != null) openDecompiler(prev, { push: false });
+});
+$('#decompMain').addEventListener('click', async () => {
+  const main = await locateMain();
+  if (main) openDecompiler(main.va);
+  else { toast('Could not find main in this file, showing the entry point instead.'); openDecompiler(defaultDisasmVa()); }
+});
+$('#decompListing').addEventListener('click', () => openDisasm(state.decomp.start));
+$('#decompGraph').addEventListener('click', () => openGraph(state.decomp.start));
+$('#disDecompile').addEventListener('click', () => openDecompiler(defaultGraphVa()));
+$('#cfgDecompile').addEventListener('click', () => openDecompiler(state.cfg.graph?.start ?? defaultGraphVa()));
+$('#decompCopy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(codeText(state.decomp.lines, decompNames(state.decomp.start)));
+    toast('Code copied');
+  } catch {
+    toast('Clipboard unavailable. Select the code to copy it.');
+  }
+});
 
 /* ---------- Control flow graph ---------- */
 
@@ -1660,7 +2025,7 @@ async function openGraph(va, push = true) {
   const m = state.model;
   const g = state.cfg;
   if (state.tab !== 'graph') selectTab('graph', false);
-  if (!m.disasm) { cfgNote(`The graph view needs x86, x64, ARM or ARM64 code. This file is ${esc(m.format)} / ${esc(m.arch)}.`); return; }
+  if (!m.disasm) { cfgNote(`The graph view needs x86, x64, ARM, ARM64 or MIPS32 code. This file is ${esc(m.format)} / ${esc(m.arch)}.`); return; }
   if (va == null || m.vaToOff(va) < 0) { $('#cfgInfo').textContent = va == null ? 'No code found.' : `${hx(va)} is not backed by file data`; return; }
   const f = containingFunc(va);
   const start = f ? f.va : va;
@@ -1948,14 +2313,7 @@ function graphToListing() {
   });
   $('#cfgGoto').addEventListener('submit', (e) => {
     e.preventDefault();
-    const t = $('#cfgGotoInput').value.trim();
-    let n = parseNum(t);
-    if (Number.isNaN(n) || (!/^0x/i.test(t) && /[g-z_]/i.test(t))) {
-      const q = t.toLowerCase();
-      const hit = state.code?.functions.find((f) => funcName(f.va).toLowerCase() === q)
-        || [...state.model.labels].find(([, name]) => name.toLowerCase() === q);
-      n = hit ? (Array.isArray(hit) ? hit[0] : hit.va) : NaN;
-    }
+    const n = parseFunctionAddress($('#cfgGotoInput').value.trim());
     if (Number.isNaN(n)) { $('#cfgInfo').textContent = 'Enter a hex address or a function name'; return; }
     openGraph(n);
   });
@@ -2006,6 +2364,7 @@ function afterNotesChange() {
   refreshNames();
   renderNotesCard();
   if (state.cfg.graph) renderCfg(null, true);
+  drawDecompCode();
 }
 
 function editName(va, anchor) {
@@ -2088,6 +2447,26 @@ $('#yaraFile').addEventListener('change', async (e) => {
   runYaraNow();
 });
 
+// Known malware families: runs by itself on every file, in a worker.
+async function findFamilies() {
+  state.familyRun?.abort();
+  const run = state.familyRun = new AbortController(), bytes = state.bytes;
+  state.families = null;
+  $('#familyCard').hidden = true;
+  if (!/^(PE|ELF|Mach-O)/.test(state.model.format)) return;
+  const parts = [{ bytes }];
+  if (canUnpack()) try { parts.push({ bytes: unpackUpx(bytes).bytes, inside: 'unpacked' }); } catch { /* changed on purpose, scan it as it is */ }
+  try {
+    const found = await scanFamilies(parts, run.signal);
+    if (state.bytes !== bytes) return;
+    state.families = found;
+  } catch (err) { if (err.name !== 'AbortError') console.error('families', err); return; }
+  const list = state.families.map((f) => { const d = describeFamily(f); return `<div class="verdict bad"><b>${esc(d.text)}</b><span>${esc(f.about)} ${esc(d.sub)}</span></div>${f.inside ? '' : `<ul class="yr-hits">${f.hits.map((x) => `<li><button class="link mono" data-hex="${x.off}" data-len="${x.len}">${hxPad(x.off)}</button><span class="mono muted">${esc(x.id)}</span></li>`).join('')}</ul>`}`; }).join('');
+  $('#familyCard').innerHTML = `<div class="card-head"><h2>Known malware families</h2><span class="muted small">${FAMILY_SOURCE.rules} family rules and ${FAMILY_SOURCE.certificates} abused certificates</span></div>${list || '<div class="verdict ok"><b>No known family matched</b><span>This does not prove the file is safe.</span></div>'}<p class="muted small">Open rules by <a href="${FAMILY_SOURCE.url}" target="_blank" rel="noopener noreferrer">ReversingLabs</a>, ${FAMILY_SOURCE.date}. They run in this tab.</p>`;
+  $('#familyCard').hidden = false;
+  renderBrief();
+}
+
 function renderYaraIdle() {
   $('#yaraStatus').textContent = 'Ctrl+Enter runs';
   $('#yaraResults').innerHTML = '<div class="card-head"><h2>Matches</h2></div><p class="muted small">Run your rules to see matches here. Rules are kept in this browser and run automatically on every file you open.</p>';
@@ -2145,8 +2524,12 @@ async function compareWith(file) {
   if (!state.hashes) state.hashes = await hashes(state.bytes);
   const A = profileOf(state.name, state.bytes, state.model, state.strings, state.hashes);
   const B = profileOf(file.name, bytes, model, strings, h);
+  A.input = { bytes: state.bytes, model: state.model, strings: state.strings, code: state.code };
+  B.input = { bytes, model, strings, code: null };
+  state.compare?.close?.();
   state.compare = { A, B };
   renderDiff();
+  compareFunctions();
   $('[data-tab="diff"]').hidden = false;
   updateTabCounts();
   selectTab('diff');
@@ -2179,6 +2562,7 @@ function renderDiff() {
       <dl class="stat"><dt>Strings added</dt><dd>${d.stringsAdded.length.toLocaleString()}</dd></dl>
       <dl class="stat"><dt>Strings removed</dt><dd>${d.stringsRemoved.length.toLocaleString()}</dd></dl>
     </div>
+    <div class="card" id="fnDiff"></div>
     <div class="card"><div class="card-head"><h2>Headers that changed</h2></div>
       ${changedFacts.length || d.mit.length ? `<div class="table-wrap flat"><table><thead><tr><th>Field</th><th>A</th><th>B</th></tr></thead><tbody>
         ${changedFacts.map((f) => `<tr><td>${esc(f.key)}</td><td class="mono">${esc(f.a)}</td><td class="mono">${esc(f.b)}</td></tr>`).join('')}
@@ -2196,10 +2580,309 @@ function renderDiff() {
       <div class="card"><div class="card-head"><h2>Strings only in B</h2></div>${list(d.stringsAdded, 'add', 'None')}</div>
       <div class="card"><div class="card-head"><h2>Strings only in A</h2></div>${list(d.stringsRemoved, 'del', 'None')}</div>
     </div>`;
-  $('#diffSwap').onclick = () => { state.compare = { A: c.B, B: c.A }; renderDiff(); };
+  $('#diffSwap').onclick = () => { c.close?.(); state.compare = { A: c.B, B: c.A }; renderDiff(); compareFunctions(); };
   $('#diffOther').onclick = () => $('#compareInput').click();
-  $('#diffClose').onclick = () => { state.compare = null; $('[data-tab="diff"]').hidden = true; panel.innerHTML = ''; selectTab('overview'); updateTabCounts(); };
+  $('#diffClose').onclick = () => { c.close?.(); state.compare = null; $('[data-tab="diff"]').hidden = true; panel.innerHTML = ''; selectTab('overview'); updateTabCounts(); };
 }
+
+/* ---------- Compare: functions ---------- */
+
+async function compareFunctions() {
+  const c = state.compare, box = $('#fnDiff');
+  const { A, B } = c;
+  const cpu = (p) => p.input.model.disasm && `${p.input.model.disasm.arch} ${p.input.model.disasm.mode}`;
+  const head = '<div class="card-head"><h2>Functions that changed</h2></div>';
+  if (!cpu(A) || cpu(A) !== cpu(B)) { box.innerHTML = `${head}<p class="muted small">Functions can only be compared between two native programs for the same processor.</p>`; return; }
+  const say = (t) => { if (state.compare === c) box.innerHTML = `${head}<p class="muted small"><span class="spinner inline"></span>${esc(t)}</p>`; };
+  c.engines = new Map();
+  c.close = () => { c.closed = true; for (const e of c.engines.values()) e.close(); };
+  try {
+    for (const p of [A, B]) {
+      if (p.prints) continue;
+      say(`Reading the code of ${p.name}...`);
+      while (p.input.model === state.model && state.codeRun.running && !c.closed) await tick();
+      const engine = await createDisassembler(p.input.model.disasm);
+      try {
+        for (const [va, fn] of goFunctions(p.input.model, p.input.bytes)) if (!p.input.model.labels.has(va)) p.input.model.labels.set(va, fn);
+        p.input.code ||= (p.input.model === state.model && state.code) || await analyzeCode({ ...p.input, engine });
+        p.input.code.funcByVa ||= new Map(p.input.code.functions.map((f) => [f.va, f]));
+        p.prints = await fingerprint({ ...p.input, engine });
+      } finally { engine.close(); }
+      if (c.closed || state.compare !== c) return;
+    }
+    say('Matching functions...');
+    await tick();
+    c.match = matchFunctions(A.prints, B.prints);
+    drawFnDiff();
+  } catch (err) {
+    console.error(err);
+    if (state.compare === c) box.innerHTML = `${head}<p class="muted small">Could not compare the functions: ${esc(err.message)}</p>`;
+  }
+}
+
+const printName = (f) => f.name || `sub_${f.va.toString(16)}`;
+
+function drawFnDiff() {
+  const { match: m } = state.compare;
+  const ref = (r, sign) => `<span class="${sign === '+' ? 'd-add' : 'd-del'}">${sign} ${esc((r.startsWith('api ') ? r.slice(4).replace(/^.*!/, '') : r).slice(0, 80))}</span>`;
+  const row = (x, i) => `<li><button type="button" class="fd-row" data-fd="${i}"><span class="mono">${esc(printName(x.a))}</span><span class="muted small">${x.redirected ? 'calls another function' : `${Math.min(99, Math.round(x.score * 100))}% alike`}</span><span class="fd-refs mono">${[...x.added.slice(0, 4).map((r) => ref(r, '+')), ...x.removed.slice(0, 4).map((r) => ref(r, '-'))].join(' ')}</span></button><div class="fd-body" hidden></div></li>`;
+  const only = (list, title) => (list.length ? `<details><summary class="muted small">${title} (${list.length.toLocaleString()})</summary><p class="mono small fd-names">${list.slice(0, 300).map((f) => `${esc(printName(f))} <span class="muted">${f.n}</span>`).join(', ')}</p></details>` : '');
+  $('#fnDiff').innerHTML = `<div class="card-head"><h2>Functions that changed</h2><span class="muted small">${m.changed.length.toLocaleString()} changed, ${m.added.length.toLocaleString()} only in B, ${m.removed.length.toLocaleString()} only in A, ${m.same.length.toLocaleString()} the same</span></div>
+    ${m.changed.length ? `<ul class="fd-list">${m.changed.slice(0, 500).map(row).join('')}</ul>` : '<p class="muted small">No matched function changed.</p>'}
+    ${only(m.added, 'Only in B')}${only(m.removed, 'Only in A')}
+    <p class="muted small">Functions are paired by their code, names, texts and calls. A pairing can be wrong when a function was rewritten.</p>`;
+}
+
+async function sideCode(p, f, kind) {
+  const c = state.compare;
+  if (kind === 'asm') {
+    const eng = await getEngine(), rows = [], shown = [];
+    const o = p.input.model.vaToOff(f.va);
+    for (const i of eng.disasm(p.input.bytes.subarray(o, o + Math.min(f.size, 0x1800)), f.va, 0)) { rows.push(maskRow(eng.family, p.input.model, i).text); shown.push(`${i.mnemonic} ${i.opStr}`); }
+    return { rows, shown };
+  }
+  if (!c.engines.has(p)) c.engines.set(p, new Decompiler(p.input));
+  const e = c.engines.get(p), lines = await e.decompile(f.va);
+  const label = (va) => (p.input.model === state.model && state.notes.name(va)) || p.input.model.labels.get(va);
+  const names = {
+    func: (s) => { const m = /^sub_([0-9a-f]+)$/.exec(s); return { text: (m && label(parseInt(m[1], 16))) || e.program.shown.get(s) || s, va: null }; },
+    variable: (s) => s, string: () => '', hasBytes: () => false, funcAt: () => '', comment: () => '',
+  };
+  const other = new Map([...c.match.same, ...c.match.changed].map((x, i) => [p === c.A ? x.a.va : x.b.va, `fn${i}`]));
+  const flat = linesToText(lines).split('\n');
+  const shown = codeText(lines, names).split('\n');
+  return { rows: evenOut(flat, (va) => other.get(va)), shown };
+}
+
+async function showFnDiff(li, x, kind) {
+  const c = state.compare, box = $('.fd-body', li);
+  box.hidden = false;
+  box.innerHTML = '<p class="muted small"><span class="spinner inline"></span>Comparing...</p>';
+  try {
+    const [a, b] = [await sideCode(c.A, x.a, kind), await sideCode(c.B, x.b, kind)];
+    if (state.compare !== c) return;
+    const d = lineDiff(a.rows, b.rows), near = new Uint8Array(d.length);
+    d.forEach((r, i) => { if (r[0] !== ' ') for (let k = Math.max(0, i - 3); k <= Math.min(d.length - 1, i + 3); k++) near[k] = 1; });
+    let html = '', gap = 0;
+    d.forEach(([s, , i, j], k) => {
+      if (!near[k]) { gap++; return; }
+      if (gap) { html += `<div class="fd-gap">${gap} unchanged line${gap > 1 ? 's' : ''}</div>`; gap = 0; }
+      html += `<div class="${s === '+' ? 'd-add' : s === '-' ? 'd-del' : ''}">${s} ${esc(s === '-' ? a.shown[i] : b.shown[j])}</div>`;
+    });
+    const n = d.filter((r) => r[0] !== ' ').length;
+    if (gap && n) html += `<div class="fd-gap">${gap} unchanged line${gap > 1 ? 's' : ''}</div>`;
+    const tabs = `<div class="toolbar"><button class="chip" type="button" data-fdkind="c" aria-pressed="${kind === 'c'}">C code</button><button class="chip" type="button" data-fdkind="asm" aria-pressed="${kind === 'asm'}">Assembly</button></div>`;
+    box.innerHTML = `${tabs}${n ? `<div class="fd-code">${html}</div>` : `<p class="muted small">No difference in the ${kind === 'c' ? 'C code. The change is in details the decompiler leaves out, see the assembly' : 'first part of the assembly'}.</p>`}`;
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    if (kind === 'c') { showFnDiff(li, x, 'asm'); return; }
+    box.innerHTML = `<p class="muted small">${esc(err.message)}</p>`;
+  }
+}
+
+$('[data-panel="diff"]').addEventListener('click', (e) => {
+  const li = e.target.closest('.fd-list > li');
+  if (!li) return;
+  const row = e.target.closest('[data-fd]'), kind = e.target.closest('[data-fdkind]');
+  const x = state.compare.match.changed[Number($('[data-fd]', li).dataset.fd)];
+  if (kind) showFnDiff(li, x, kind.dataset.fdkind);
+  else if (row) { const box = $('.fd-body', li); if (box.hidden) showFnDiff(li, x, canDecompile() ? 'c' : 'asm'); else box.hidden = true; }
+});
+
+/* ---------- Behaviour, library code, hidden text ---------- */
+
+function resetInsight() {
+  state.insight.ctrl?.abort();
+  state.compare?.close?.();
+  state.insight = { capa: null, byFn: new Map(), lib: new Map(), hidden: [], graph: null, ctrl: null, busy: '' };
+  state.calls = { root: null, history: [] };
+  $('[data-tab="behaviour"]').hidden = $('[data-tab="calls"]').hidden = true;
+  $('#behList').replaceChildren();
+  $('#callsCanvas').replaceChildren();
+  $('#callsBack').disabled = true;
+  $('#fnLibBox').hidden = true;
+  $('#fnHideLib').checked = false;
+}
+
+const asset = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(`Could not load ${path}`); return r; };
+
+// Names functions that come from the C runtime or a common library.
+async function findLibraryCode(signal) {
+  const { model: m, bytes, code } = state;
+  if (!m.format.startsWith('PE') || m.disasm.arch !== 'X86') return new Map();
+  const sigs = await Promise.all(['vendor/flirt/msvc.sig', 'vendor/flirt/common.sig'].map(async (p) => (await asset(p)).arrayBuffer()));
+  const functions = code.functions.filter((f) => f.size > 8 && !f.thunk).map((f) => { const o = m.vaToOff(f.va); return { va: f.va, size: f.size, bytes: bytes.slice(o, o + Math.min(f.size, 0x8000)) }; });
+  const last = (k) => k.slice(k.indexOf('!') + 1);
+  const known = [...m.iat].map(([va, k]) => [va, last(k)]).concat(code.functions.filter((f) => f.thunk).map((f) => [f.va, last(f.thunk)]));
+  const w = new Worker(new URL('./flirt/worker.js', import.meta.url), { type: 'module' });
+  try {
+    const r = await new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      w.onmessage = (e) => resolve(e.data);
+      w.onerror = () => reject(new Error('The library check stopped'));
+      setTimeout(() => reject(new Error('The library check took too long')), 60000);
+      w.postMessage({ sigs, functions, known, bits: m.bits }, sigs);
+    });
+    if (r.error) throw new Error(r.error);
+    return new Map(r.names.map(([va, n]) => [va, plainName(n)]).filter(([, n]) => !n.startsWith('?')));
+  } finally { w.terminate(); }
+}
+
+async function runInsight() {
+  const s = state.insight, { model, bytes, code } = state;
+  const ctrl = s.ctrl = new AbortController();
+  const live = () => state.insight === s && state.code === code && !ctrl.signal.aborted;
+  s.graph = buildCallGraph(code, model, bytes);
+  findGuids(model, bytes).then((g) => { if (state.model === model && g.size) { state.guids = g; drawDecompCode(); } }, console.warn);
+  $('[data-tab="calls"]').hidden = !code.functions.length;
+  if (!canDecompile()) { moveLens(); return; }
+  $('[data-tab="behaviour"]').hidden = false;
+  s.busy = 'Recognizing library code...';
+  drawBehaviour();
+  let engine;
+  try {
+    try {
+      const lib = await findLibraryCode(ctrl.signal);
+      if (!live()) return;
+      for (const [va, name] of lib) if (!model.labels.has(va)) model.labels.set(va, name);
+      s.lib = lib;
+      $('#fnLibBox').hidden = !lib.size;
+      if (lib.size) { refreshNames(); drawDecompCode(); }
+    } catch (err) { if (!live()) return; console.error(err); }
+    s.busy = 'Looking for behaviour in the code...';
+    drawBehaviour();
+    const pack = await (await asset('vendor/capa/rules.json')).json();
+    engine = await createDisassembler(model.disasm);
+    const own = { ...code, functions: code.functions.filter((f) => !s.lib.has(f.va)) };
+    const hits = await runCapa({
+      pack, model, bytes, code: own, engine, strings: extractStrings(bytes, 4), signal: ctrl.signal,
+      onProgress: (p) => { if (live()) $('#behProgress i').style.width = `${(p * 100).toFixed(1)}%`; },
+    });
+    if (!live()) return;
+    s.capa = hits.filter((h) => !h.ns.startsWith('internal/'));
+    for (const h of s.capa) for (const a of h.at) if (a.fn != null) { const l = s.byFn.get(a.fn) || []; if (!l.includes(h.name)) l.push(h.name); s.byFn.set(a.fn, l); }
+    s.busy = 'Looking for hidden text...';
+    drawBehaviour();
+    const hidden = [...await stackStrings({ model, bytes, code: own, engine, signal: ctrl.signal }), ...await xorStrings(bytes, { signal: ctrl.signal })];
+    if (!live()) return;
+    s.hidden = hidden.map((h) => ({ ...h, off: h.off ?? model.vaToOff(h.va), len: h.how === 'xor' ? h.text.length : 1, enc: 'ASCII', cat: 'hidden' }));
+    if (s.hidden.length) setupStrings();
+    s.busy = 'Running functions in the emulator to find text they decode...';
+    drawBehaviour();
+    const first = (f) => (s.byFn.get(f.va) || []).some((n) => /xor|decod|decrypt|rc4|encrypt|stack string/i.test(n));
+    const todo = own.functions.filter((f) => f.size >= 24 && f.size < 20000 && !f.thunk).sort((a, b) => first(b) - first(a) || a.va - b.va);
+    const run = await harvestStrings({ input: { bytes, model, code, strings: state.strings }, functions: todo, signal: ctrl.signal, onProgress: (p) => { if (live()) $('#behProgress i').style.width = `${(p * 100).toFixed(1)}%`; } });
+    if (!live()) return;
+    const have = new Set(s.hidden.map((h) => h.text));
+    const more = run.found.filter((h) => !have.has(h.text));
+    if (more.length) { s.hidden.push(...more.map((h) => ({ ...h, off: model.vaToOff(h.va), len: 1, enc: 'ASCII', cat: 'hidden' }))); setupStrings(); }
+  } catch (err) {
+    if (!live()) return;
+    console.error(err);
+    s.error = err.message;
+  } finally {
+    engine?.close();
+    if (state.insight === s) { s.busy = ''; drawBehaviour(); updateTabCounts(); if (state.fnList) drawFunctions(); drawDecompCaps(); if (state.tab === 'calls') openCalls(state.calls.root, false); }
+  }
+}
+
+function drawBehaviour() {
+  const s = state.insight;
+  $('#behProgress').hidden = !s.busy;
+  const extra = [s.lib.size && `${s.lib.size} library function${s.lib.size > 1 ? 's' : ''} recognized and left out`, s.hidden.length && `${s.hidden.length} hidden text${s.hidden.length > 1 ? 's' : ''}, see Strings`].filter(Boolean).join('. ');
+  $('#behInfo').textContent = s.busy || (s.error ? `This check stopped: ${s.error}` : `${s.capa?.length || 0} behaviours found with the capa rules. Click a function to see the C code that does it.${extra ? ` ${extra}.` : ''} This shows what the code can do, not that it does it.`);
+  if (s.capa) $('#behList').innerHTML = behaviourHtml(s.capa, { nameOf: funcName, where: '<p class="muted">No rule matched. That does not prove the file is harmless: packed code hides its behaviour.</p>' });
+}
+
+const programRoots = () => [state.dis.main?.va, state.model.entry, ...state.model.exports.map((e) => e.va)].filter((v) => v != null);
+
+$('#behList').addEventListener('click', async (e) => {
+  const go = e.target.closest('[data-beh]'), way = e.target.closest('[data-path]'), step = e.target.closest('[data-fn]');
+  if (go) openDecompiler(Number(go.dataset.beh));
+  else if (step) openDecompiler(Number(step.dataset.fn));
+  else if (way) {
+    const box = $('.beh-path', way.closest('.beh')), va = Number(way.dataset.path);
+    if (!box.hidden && box.dataset.for === String(va)) { box.hidden = true; return; }
+    await locateMain();
+    const p = callPath(state.insight.graph, programRoots(), va);
+    box.dataset.for = va;
+    box.hidden = false;
+    box.innerHTML = p
+      ? p.path.map((v, i) => `${i ? `<span class="muted"> ${p.loose.has(v) ? '&rarr; (through a pointer)' : '&rarr;'} </span>` : ''}<button class="link" type="button" data-fn="${v}">${esc(funcName(v))}</button>`).join('')
+      : '<span class="muted small">No path found from the start of the program. It may be reached through a callback, or not at all.</span>';
+  }
+});
+
+function tellingScore(va) {
+  const s = state.insight;
+  if (s.lib.has(va)) return -1;
+  let n = (s.byFn.get(va)?.length || 0) * 5;
+  for (const a of s.graph?.apis.get(va) || []) if (flagApi(a)) n += 2;
+  return n;
+}
+$('#fnHideLib').addEventListener('change', drawFunctions);
+
+/* ---------- Call map ---------- */
+
+async function openCalls(va, push = true) {
+  const s = state.insight, c = state.calls;
+  if (!s.graph) return;
+  if (va == null) va = (await locateMain())?.va ?? containingFunc(state.model.entry)?.va ?? state.code.functions[0]?.va;
+  if (va == null || state.insight !== s) return;
+  const f = containingFunc(va);
+  if (f) va = f.va;
+  if (push && c.root != null && c.root !== va) c.history.push(c.root);
+  c.root = va;
+  $('#callsBack').disabled = !c.history.length;
+  $('#callsGotoInput').value = funcName(va);
+  const { blocks } = neighbourhood(s.graph, va, { up: Number($('#callsUp').value), down: Number($('#callsDown').value), score: tellingScore });
+  const canvas = $('#callsCanvas');
+  canvas.innerHTML = blocks.map((b) => {
+    const caps = s.byFn.get(b.va) || [], apis = [...(s.graph.apis.get(b.va) || [])];
+    apis.sort((x, y) => !!flagApi(y) - !!flagApi(x));
+    return `<button type="button" class="call-node${b.id ? '' : ' root'}${caps.length ? ' told' : ''}${s.lib.has(b.va) ? ' lib' : ''}" data-va="${b.va}"><b>${esc(funcName(b.va).slice(0, 60))}</b>${caps.slice(0, 3).map((n) => `<span class="cn-cap">${esc(n)}</span>`).join('')}${caps.length > 3 ? `<span class="cn-cap">+${caps.length - 3} more</span>` : ''}${apis.length ? `<span class="cn-api">${esc(apis.slice(0, 3).join(', '))}${apis.length > 3 ? ` +${apis.length - 3}` : ''}</span>` : ''}${b.more ? `<span class="cn-api">${b.more} more not shown</span>` : ''}</button>`;
+  }).join('');
+  const els = $$('.call-node', canvas), L = layoutCfg(blocks, els.map((el) => ({ w: el.offsetWidth, h: el.offsetHeight })), { gapX: 18, gapY: 56, pad: 24 });
+  els.forEach((el, i) => { el.style.left = `${L.nodes[i].x}px`; el.style.top = `${L.nodes[i].y}px`; });
+  canvas.insertAdjacentHTML('afterbegin', `<svg class="cfg-edges" style="width:${L.width}px;height:${L.height}px" viewBox="0 0 ${L.width} ${L.height}" aria-hidden="true"><defs><marker id="call-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="e-jmp"/></marker></defs>${L.edges.map((e) => `<path class="e-jmp${e.back ? ' back' : ''}" d="${e.d}" marker-end="url(#call-arrow)"/>`).join('')}</svg>`);
+  canvas.style.width = `${L.width}px`;
+  canvas.style.height = `${L.height}px`;
+  const box = $('#callsView'), r = L.nodes[0];
+  box.scrollTo(r.x + r.w / 2 - box.clientWidth / 2, r.y + r.h / 2 - box.clientHeight / 3);
+  const callers = s.graph.into.get(va)?.size || 0, calls = s.graph.out.get(va)?.size || 0;
+  $('#callsInfo').textContent = `${funcName(va)}: called by ${callers}, calls ${calls}. Calls through pointers are not shown.`;
+}
+$('#callsCanvas').addEventListener('click', (e) => { const n = e.target.closest('.call-node'); if (n) { const va = Number(n.dataset.va); if (va === state.calls.root) openDecompiler(va); else openCalls(va); } });
+$('#callsBack').addEventListener('click', () => { const p = state.calls.history.pop(); if (p != null) openCalls(p, false); });
+$('#callsC').addEventListener('click', () => openDecompiler(state.calls.root));
+for (const id of ['#callsUp', '#callsDown']) $(id).addEventListener('change', () => openCalls(state.calls.root, false));
+$('#callsGoto').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const va = parseFunctionAddress($('#callsGotoInput').value.trim());
+  if (Number.isSafeInteger(va) && containingFunc(va)) openCalls(va); else toast('No function with that name or address.');
+});
+
+/* ---------- YARA rule from this file ---------- */
+
+$('#yaraGen').addEventListener('click', async () => {
+  const { model, bytes, code, insight } = state;
+  if (!bytes) return;
+  const imports = new Set([...model.iat.values()].map((k) => k.slice(k.indexOf('!') + 1)));
+  const strings = pickStrings(state.strings, imports);
+  let patterns = [];
+  if (code) {
+    const engine = await getEngine();
+    const fns = code.functions.filter((f) => f.size > 80 && !f.thunk && !insight.lib.has(f.va)).sort((a, b) => tellingScore(b.va) - tellingScore(a.va) || b.size - a.size).slice(0, 12);
+    patterns = fns.map((f) => ({ name: [funcName(f.va), ...(insight.byFn.get(f.va) || []).slice(0, 2)].join(', '), hex: codePattern({ model, bytes, engine }, f) })).filter((p) => p.hex).slice(0, 4);
+  }
+  state.hashes ||= await hashes(bytes);
+  const rule = buildRule({ name: state.name, sha256: state.hashes['SHA-256'], size: bytes.length, model, strings, patterns, date: new Date().toISOString().slice(0, 10) });
+  if (!rule) { toast('This file has too little distinctive text or code for a rule.'); return; }
+  yaraBox.value = rule;
+  store.set(YARA_KEY, rule);
+  runYaraNow();
+  toast('Rule written. Try it on other files before you rely on it.');
+});
 
 /* ---------- Share + export ---------- */
 
@@ -2325,7 +3008,7 @@ async function openShared(token) {
 
 /* ---------- Command palette ---------- */
 
-const TAB_NAMES = { overview: 'Overview', sections: 'Sections', imports: 'Imports', exports: 'Symbols', strings: 'Strings', functions: 'Functions', resources: 'Resources', hex: 'Hex', disasm: 'Disassembly', graph: 'Graph', decompiler: 'Decompiler', yara: 'YARA', diff: 'Compare' };
+const TAB_NAMES = { overview: 'Overview', behaviour: 'Behaviour', calls: 'Call map', sections: 'Sections', imports: 'Imports', exports: 'Symbols', strings: 'Strings', functions: 'Functions', resources: 'Resources', hex: 'Hex', disasm: 'Disassembly', graph: 'Graph', decompiler: 'Decompiler', yara: 'YARA', diff: 'Compare' };
 
 function paletteItems(q) {
   const items = [];
@@ -2414,6 +3097,7 @@ function updateTabCounts() {
     exports: m.exports.length,
     strings: state.strings.length,
     functions: state.code?.functions.length,
+    behaviour: state.insight.capa?.length,
     resources: state.resources?.items.length,
     yara: state.yara ? state.yara.rules.length : undefined,
   };
@@ -2432,9 +3116,18 @@ function tabsPinned() {
   return window.scrollY > 0 && t.getBoundingClientRect().top <= parseFloat(getComputedStyle(t).top) + 16;
 }
 
+// Opened on first use, so that other tabs never wait for it.
+function openSource() {
+  if (state.net || !state.dotnet) return;
+  state.net = new NetClient(state.bytes);
+  wireSource($('#dnSource'), state.net, { file: state.name, say: toast, save: (name, text) => download(name, text, 'text/plain') });
+}
+
 function selectTab(tab, autoDisasm = true) {
+  if (tab === 'dotnet') openSource();
   const btn = $(`#tabs [data-tab="${tab}"]`);
   if (!$(`[data-panel="${tab}"]`) || !btn || btn.hidden) tab = 'overview';
+  const previous = state.tab;
   const pinned = tabsPinned();
   state.tab = tab;
   $$('#tabs [data-tab]').forEach((b) => {
@@ -2451,8 +3144,15 @@ function selectTab(tab, autoDisasm = true) {
   if (tab === 'hex') state.hexList?.refresh();
   if (tab === 'strings') state.strList?.refresh();
   if (tab === 'functions') state.fnList?.refresh();
+  if (tab === 'calls') { const at = previous === 'decompiler' ? state.decomp.start : previous === 'graph' ? state.cfg.graph?.start : null; openCalls(at ?? state.calls.root); }
   if (autoDisasm && tab === 'disasm' && state.dis.start == null && state.model && !$('#disList').childElementCount) openDisasm(defaultDisasmVa(), false);
   if (autoDisasm && tab === 'graph' && state.model && !state.cfg.graph && !state.cfg.busy) openGraph(defaultGraphVa());
+  if (autoDisasm && tab === 'decompiler' && state.model) {
+    const current = previous === 'graph' ? state.cfg.graph?.start : previous === 'disasm' ? state.dis.sel ?? state.dis.start : null;
+    const known = current ?? state.decomp.start;
+    if (known != null || !canDecompile()) openDecompiler(known ?? defaultDisasmVa());
+    else locateMain().then((main) => { if (state.tab === 'decompiler') openDecompiler(main?.va ?? defaultDisasmVa()); });
+  }
 }
 
 // Place a panel's top edge just below the pinned tab bar.
@@ -2568,6 +3268,16 @@ document.addEventListener('keydown', (e) => {
     jumpToMain();
     return;
   }
+  if (state.tab === 'decompiler' && state.decomp.lines) {
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); renameInDecomp(); }
+    else if (e.key === 'x' || e.key === 'X') { e.preventDefault(); xrefsForVa(state.decomp.start); }
+    else if (e.key === ';') {
+      e.preventDefault();
+      const i = state.decomp.sel, va = state.decomp.lines[i]?.vas[0];
+      if (va != null) editComment(va, $(`#decompC .c-line[data-i="${i}"]`)); else toast('Click a line of code first.');
+    }
+    return;
+  }
   if (state.tab !== 'disasm' || state.dis.sel == null) return;
   const va = state.dis.sel;
   const row = $(`#disList [data-va="${va}"]`) || $('#disList');
@@ -2629,6 +3339,8 @@ function dexOnly(bytes) {
   };
 }
 
+const DOCUMENTS = /\.(txt|md|html?|url|ini|nfo|jpe?g|png|gif|pdf)$/i;
+
 async function openZip(name, buf) {
   const bytes = new Uint8Array(buf);
   showLoading('Reading the archive...');
@@ -2641,9 +3353,31 @@ async function openZip(name, buf) {
     return analyze(name, buf, { raw: true, apk });
   }
   state.archive = { name, buf, bytes, entries, apk: null };
-  const bins = entries.filter((e) => !/\.(txt|md|html?|url|ini|nfo|jpe?g|png|gif|pdf)$/i.test(e.name));
+  const bins = entries.filter((e) => !DOCUMENTS.test(e.name));
   if (bins.length === 1) return openZipEntry(state.archive, entries.indexOf(bins[0]));
   showArchive(state.archive);
+}
+
+async function open7zip(name, buf, typed = '') {
+  const bytes = new Uint8Array(buf);
+  showLoading('Reading the archive...');
+  await tick();
+  let entries = null, message = '';
+  // The list of files can be encrypted too, so the usual passwords are tried here.
+  for (const pw of new Set([typed, '', ...DEFAULT_PASSWORDS])) {
+    try { entries = await open7z(bytes, pw); typed = pw; message = ''; break; } catch (err) {
+      if (err.code === 'password') { message = typed ? 'Wrong password.' : 'The list of files is password protected too. Type the password above.'; continue; }
+      console.error(err);
+      message = `Could not read this archive: ${err.message}`;
+      break;
+    }
+  }
+  const arc = { name, buf, bytes, entries: entries || [], kind: '7z', locked: !entries && /password/i.test(message), password: entries ? typed : '' };
+  state.archive = arc;
+  const bins = arc.entries.filter((e) => !DOCUMENTS.test(e.name));
+  if (bins.length === 1) return openZipEntry(arc, arc.entries.indexOf(bins[0]));
+  showArchive(arc, message);
+  if (arc.locked) $('#zipPw').focus();
 }
 
 function showArchive(arc, message = '') {
@@ -2654,16 +3388,16 @@ function showArchive(arc, message = '') {
   $('#shared').hidden = true;
   $('#fileMeta').hidden = true;
   $$('.report-only').forEach((x) => { x.hidden = true; });
-  const locked = arc.entries.some((e) => e.encrypted);
+  const locked = arc.locked || arc.entries.some((e) => e.encrypted);
   const el = $('#archive');
   el.hidden = false;
   el.innerHTML = `<div class="card">
-      <div class="card-head"><h2>${esc(arc.name)}</h2><span class="muted small">ZIP archive · ${arc.entries.length} file${arc.entries.length === 1 ? '' : 's'}</span></div>
+      <div class="card-head"><h2>${esc(arc.name)}</h2><span class="muted small">${arc.kind || 'ZIP'} archive · ${arc.entries.length} file${arc.entries.length === 1 ? '' : 's'}</span></div>
       <p class="muted small">Pick a file to analyze. It is unpacked in this tab, nothing is uploaded.</p>
       ${locked ? `<label class="zip-pw"><span>Password</span><input id="zipPw" type="text" autocomplete="off" spellcheck="false" placeholder="infected" value="${esc(arc.password || '')}"></label>
       <p class="muted small">Encrypted files are tried with the usual sample passwords (infected, malware, virus) first.</p>` : ''}
       ${message ? `<div class="error-box">${esc(message)}</div>` : ''}
-      ${filesTable(arc.entries)}
+      ${arc.locked ? '<button class="btn primary" type="button" id="zipUnlock">Open</button>' : filesTable(arc.entries)}
     </div>`;
   document.title = `${arc.name} · binkeep`;
 }
@@ -2681,7 +3415,7 @@ async function openZipEntry(arc, i) {
   }
   if (!out) {
     const msg = lastErr?.code === 'password' ? (typed ? 'Wrong password for this file.' : 'This file is password protected. Type the password above, then open it again.') : `Could not unpack ${e.name}: ${lastErr?.message || 'unknown error'}`;
-    if (arc.apk) { toast(msg); selectTab('files'); $('#loadingState').hidden = true; $('#report').hidden = false; return; }
+    if (arc.apk || arc.bundle) { toast(msg); selectTab('files'); $('#loadingState').hidden = true; $('#report').hidden = false; return; }
     showArchive(arc, msg);
     setTimeout(() => $('#zipPw')?.focus(), 50);
     return;
@@ -2690,20 +3424,36 @@ async function openZipEntry(arc, i) {
   await analyze(e.name.split('/').pop(), copy, { parent: arc });
 }
 
+$('#archive').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'zipPw' && state.archive?.locked) $('#zipUnlock').click(); });
 $('#archive').addEventListener('click', (e) => {
+  if (e.target.closest('#zipUnlock')) { open7zip(state.archive.name, state.archive.buf, $('#zipPw').value); return; }
   const b = e.target.closest('[data-zip-open]');
   if (b && state.archive) openZipEntry(state.archive, Number(b.dataset.zipOpen));
 });
 $('[data-panel="files"]').addEventListener('click', (e) => {
   const b = e.target.closest('[data-zip-open]');
-  if (!b || !state.apk) return;
-  const arc = { name: state.name, buf: state.bytes.buffer, bytes: state.bytes, entries: state.apk.entries, apk: state.apk };
+  if (!b || !(state.apk || state.bundle)) return;
+  const arc = { name: state.name, buf: state.bytes.buffer, bytes: state.bytes, entries: (state.apk || state.bundle).entries, apk: state.apk, bundle: state.bundle, up: state.parent };
   openZipEntry(arc, Number(b.dataset.zipOpen));
 });
+// Unpack a UPX file and look at the program inside.
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-unpack]') || !state.bytes) return;
+  const { name, bytes, parent } = state;
+  toast('Unpacking...');
+  await tick();
+  try {
+    const r = unpackUpx(bytes);
+    if (r.damaged) toast(r.missing ? `${r.missing.toLocaleString()} bytes that the program does not need could not be recovered.` : 'The packed data was changed after packing. The result may be damaged.');
+    await analyze(name.replace(/(\.[^.]*)?$/, '.unpacked$1'), r.bytes.buffer, { parent: { name, buf: bytes.buffer, bytes, packed: true, up: parent } });
+  } catch (err) { console.error(err); toast(`Could not unpack it: ${err.message}`); }
+});
+
 $('#archiveBack').addEventListener('click', () => {
   const p = state.parent;
   if (!p) return;
   if (p.apk) analyze(p.name, p.buf, { raw: true, apk: p.apk });
+  else if (p.bundle || p.packed) analyze(p.name, p.buf, { parent: p.up });
   else showArchive(p);
 });
 // Quick read rows about behaviours scroll to the capabilities card
@@ -2711,6 +3461,15 @@ $('#brief').addEventListener('click', (e) => {
   if (!e.target.closest('[data-caps]')) return;
   setTimeout(() => $('#capsCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 });
+
+/* ---------- Home: C# against IL slider ---------- */
+
+{
+  const box = $('#wipe'), at = $('#wipeAt');
+  const show = () => box.style.setProperty('--at', `${at.value}%`);
+  at.addEventListener('input', show);
+  show();
+}
 
 /* ---------- Install, share target ---------- */
 

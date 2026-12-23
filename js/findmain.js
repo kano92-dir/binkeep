@@ -13,6 +13,7 @@
 // The startup functions are walked in execution order (fall-through first),
 // not in address order, because compilers move cold paths around.
 
+import { goFunctions } from './gotable.js';
 import { classify, operandTarget } from './disasm.js';
 
 const MAIN_NAMES = ['main', '_main', 'wmain', '_wmain', 'WinMain', 'wWinMain', '_WinMain@16', '_wWinMain@16', 'main.main', '_main.main'];
@@ -44,7 +45,7 @@ export function findMain({ engine, model: m, bytes }) {
   if (m.entry == null) return null;
 
   // Go: main.main from the pclntab function table (present even when stripped)
-  const go = goMain(m, bytes);
+  const go = [...goFunctions(m, bytes)].find(([, name]) => name === 'main.main')?.[0];
   if (go && isCode(go)) return { va: go, name: 'main.main', how: 'Go pclntab' };
 
   // 2. Mach-O LC_MAIN
@@ -104,7 +105,7 @@ export function findMain({ engine, model: m, bytes }) {
         if (!i) return false;
         const mn = i.mnemonic.toLowerCase();
         const ops = i.opStr.split(', ');
-        const kind = classify(fam, mn);
+        const kind = classify(fam, i);
         if (kind === 'ret' || mn === 'int3' || mn === 'hlt') return false;
         if (kind === 'call') {
           const api = apiOf(i);
@@ -152,7 +153,7 @@ export function findMain({ engine, model: m, bytes }) {
         budget--;
         run.push(insn);
         const mn = insn.mnemonic.toLowerCase();
-        const kind = classify(fam, mn);
+        const kind = classify(fam, insn);
         const next = insn.address + insn.size;
         if (kind === 'ret' || mn === 'int3' || mn === 'hlt' || mn === 'ud2') break;
         if (kind === 'call') {
@@ -214,7 +215,7 @@ export function findMain({ engine, model: m, bytes }) {
           r = i.opStr.match(/^x0, \[x0(?:, #0x([0-9a-f]+))?\]$/i);
           if (r && mn === 'ldr' && reg.x0 != null) reg.x0 = readPtr(m, bytes, reg.x0 + parseInt(r[1] || '0', 16), 8);
         }
-        if (classify(fam, mn) !== 'call') continue;
+        if (classify(fam, i) !== 'call') continue;
         const api = apiOf(i);
         const tgt = directTarget(i);
         if (START_MAIN.test(api) || (fva === m.entry && !api && m.format.startsWith('ELF'))) {
@@ -234,69 +235,6 @@ export function findMain({ engine, model: m, bytes }) {
     if (depth < 3) for (const c of callees) queue.push({ va: c, depth: depth + 1 });
   }
   return fallback;
-}
-
-// Go keeps a table of every function and its name (pclntab) for stack traces.
-// Find it by section name or by its magic header, then look up main.main.
-function goMain(m, bytes) {
-  const sec = m.sections.find((s) => /gopclntab/.test(s.name) && s.size);
-  const starts = [];
-  if (sec) { const off = m.vaToOff(sec.va); if (off >= 0) starts.push(off); }
-  if (!starts.length) {
-    // Only scan files that look like Go: a Go section, or the build info marker.
-    const sig = [0xff, 0x20, 0x47, 0x6f, 0x20, 0x62, 0x75, 0x69, 0x6c, 0x64, 0x69, 0x6e, 0x66, 0x3a]; // "\xff Go buildinf:"
-    if (!m.sections.some((s) => /go\.buildinfo|gosymtab/.test(s.name)) && !findBytes(bytes, sig)) return null;
-    for (let i = 0; i + 16 < bytes.length && starts.length < 8; i += 4) {
-      if (bytes[i + 1] !== 0xff || bytes[i + 2] !== 0xff || bytes[i + 3] !== 0xff) continue;
-      if (![0xfb, 0xfa, 0xf0, 0xf1].includes(bytes[i]) || bytes[i + 4] || bytes[i + 5]) continue;
-      if (![1, 2, 4].includes(bytes[i + 6]) || ![4, 8].includes(bytes[i + 7])) continue;
-      starts.push(i);
-    }
-  }
-  for (const t of starts) {
-    try { const va = goTable(m, bytes, t); if (va) return va; } catch { /* not a pclntab */ }
-  }
-  return null;
-}
-
-function goTable(m, bytes, t) {
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const magic = dv.getUint32(t, true), ps = bytes[t + 7];
-  const word = (o) => (ps === 8 ? Number(dv.getBigUint64(o, true)) : dv.getUint32(o, true));
-  const cstr = (o) => { let e = o; while (e < bytes.length && bytes[e] && e - o < 64) e++; return String.fromCharCode(...bytes.subarray(o, e)); };
-  const hdr = (k) => word(t + 8 + k * ps);
-  const nfunc = hdr(0);
-  if (!nfunc || nfunc > 2e6) return null;
-  if (magic === 0xfffffff0 || magic === 0xfffffff1) { // Go 1.18+
-    let text = hdr(2);
-    const names = t + hdr(3), pcln = t + hdr(7);
-    if (!text) text = (m.sections.find((s) => /^(\.text|__TEXT,__text|__text)$/.test(s.name)) || {}).va || 0;
-    for (let k = 0; k < nfunc; k++) {
-      const f = pcln + dv.getUint32(pcln + k * 8 + 4, true);
-      if (cstr(names + dv.getInt32(f + 4, true)) === 'main.main') return text + dv.getUint32(f, true);
-    }
-  } else if (magic === 0xfffffffa) { // Go 1.16 / 1.17
-    const names = t + hdr(2), pcln = t + hdr(6);
-    for (let k = 0; k < nfunc; k++) {
-      const f = pcln + word(pcln + (2 * k + 1) * ps);
-      if (cstr(names + dv.getInt32(f + ps, true)) === 'main.main') return word(f);
-    }
-  } else if (magic === 0xfffffffb) { // Go 1.2 - 1.15
-    const tab = t + 8 + ps;
-    for (let k = 0; k < nfunc; k++) {
-      const f = t + word(tab + (2 * k + 1) * ps);
-      if (cstr(t + dv.getInt32(f + ps, true)) === 'main.main') return word(f);
-    }
-  }
-  return null;
-}
-
-function findBytes(bytes, sig) {
-  outer: for (let i = bytes.indexOf(sig[0]); i >= 0 && i + sig.length <= bytes.length; i = bytes.indexOf(sig[0], i + 1)) {
-    for (let k = 1; k < sig.length; k++) if (bytes[i + k] !== sig[k]) continue outer;
-    return true;
-  }
-  return false;
 }
 
 function wideMain(m) {

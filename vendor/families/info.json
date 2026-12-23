@@ -1,0 +1,8 @@
+{
+ "source": "https://github.com/reversinglabs/reversinglabs-yara-rules",
+ "commit": "e0a0be54aa1e11ccfd6854e4f19e9476f328fd84",
+ "licence": "MIT",
+ "rules": 309,
+ "families": 303,
+ "certificates": 931
+}

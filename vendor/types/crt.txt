@@ -1,0 +1,1200 @@
+_Exit|void|int param1
+_MarkAllocaS|void *|void *Ptr|uint Marker
+___lc_codepage_func|uint
+___mb_cur_max_func|int
+__acrt_iob_func|void *|uint index
+__daylight|int *
+__debugbreak|void
+__doserrno|ULONGWORD *
+__dstbias|LONGWORD *
+__fastfail|void|uint Code
+__fpclassify|int|double param1
+__fpclassifyf|int|float param1
+__fpecode|int *
+__iob_func|void *
+__isascii|int|int C
+__iscsym|int|int C
+__iscsymf|int|int C
+__isnan|int|double param1
+__isnanf|int|float param1
+__iswcsym|int|WINT C
+__iswcsymf|int|WINT C
+__local_stdio_printf_options|ulonglong *
+__local_stdio_scanf_options|ulonglong *
+__lock_fhandle|int|int Filehandle
+__mingw_aligned_free|void|void *Memory
+__mingw_aligned_malloc|void *|SIZE_T Size|SIZE_T Alignment
+__mingw_aligned_msize|SIZE_T|void *memblock|SIZE_T alignment|SIZE_T offset
+__mingw_aligned_offset_malloc|void *|SIZE_T param1|SIZE_T param2|SIZE_T param3
+__mingw_aligned_offset_realloc|void *|void *Memory|SIZE_T Size|SIZE_T Alignment|SIZE_T Offset
+__mingw_aligned_realloc|void *|void *Memory|SIZE_T Size|SIZE_T Offset
+__mingw_filename_cp|uint
+__mingw_fscanf|int|void *File|char *Format
+__mingw_fwprintf|int|void *File|wchar_t *Format
+__mingw_fwscanf|int|void *File|wchar_t *Format
+__mingw_get_crt_info|char *
+__mingw_isleadbyte_cp|int|int c|uint cp
+__mingw_raise_matherr|void|int typ|char *name|double a1|double a2|double rslt
+__mingw_scanf|int|char *Format
+__mingw_setusermatherr|void|void *param1
+__mingw_snprintf|int|char *s|SIZE_T n|char *format
+__mingw_snwprintf|int|wchar_t *s|SIZE_T n|wchar_t *format
+__mingw_sscanf|int|char *Src|char *Format
+__mingw_str_free|void|void *ptr
+__mingw_str_utf8_wide|int|char *mbptr|wchar_t **wptr|SIZE_T *buflen
+__mingw_str_wide_utf8|int|wchar_t *wptr|char **mbptr|SIZE_T *buflen
+__mingw_strtod|double|char *param1|char **param2
+__mingw_strtof|float|char *param1|char **param2
+__mingw_swprintf|int|wchar_t *param1|SIZE_T param2|wchar_t *param3
+__mingw_swscanf|int|wchar_t *Src|wchar_t *Format
+__mingw_wcstod|double|wchar_t *Str|wchar_t **EndPtr
+__mingw_wcstof|float|wchar_t *nptr|wchar_t **endptr
+__mingw_wprintf|int|wchar_t *Format
+__mingw_wscanf|int|wchar_t *Format
+__ms_fscanf|int|void *File|char *Format
+__ms_fwprintf|int|void *File|wchar_t *Format
+__ms_fwscanf|int|void *File|wchar_t *Format
+__ms_scanf|int|char *Format
+__ms_snwprintf|int|wchar_t *param1|SIZE_T param2|wchar_t *param3
+__ms_sscanf|int|char *Src|char *Format
+__ms_swprintf|int|wchar_t *param1|SIZE_T param2|wchar_t *param3
+__ms_swscanf|int|wchar_t *Src|wchar_t *Format
+__ms_wprintf|int|wchar_t *Format
+__ms_wscanf|int|wchar_t *Format
+__p___argc|int *
+__p___argv|char ***
+__p___wargv|wchar_t ***
+__p__acmdln|char **
+__p__amblksiz|uint *
+__p__environ|char ***
+__p__fmode|int *
+__p__osplatform|uint *
+__p__osver|uint *
+__p__pgmptr|char **
+__p__wcmdln|wchar_t **
+__p__wenviron|wchar_t ***
+__p__winmajor|uint *
+__p__winminor|uint *
+__p__winver|uint *
+__p__wpgmptr|wchar_t **
+__pctype_func|ushort *
+__pwctype_func|void *
+__pxcptinfoptrs|void **
+__setusermatherr|void|void *param1
+__signbit|int|double param1
+__signbitf|int|float param1
+__strtod|double|char *param1|char **param2
+__sys_errlist|char **
+__sys_nerr|int *
+__timezone|LONGWORD *
+__toascii|int|int C
+__tzname|char **
+__wcserror|wchar_t *|wchar_t *Str
+__wcserror_s|int|wchar_t *Buffer|SIZE_T SizeInWords|wchar_t *ErrMsg
+_abs64|longlong|longlong param1
+_access|int|char *Filename|int AccessMode
+_access_s|int|char *Filename|int AccessMode
+_aligned_free|void|void *Memory
+_aligned_malloc|void *|SIZE_T Size|SIZE_T Alignment
+_aligned_msize|SIZE_T|void *Memory|SIZE_T Alignment|SIZE_T Offset
+_aligned_offset_malloc|void *|SIZE_T Size|SIZE_T Alignment|SIZE_T Offset
+_aligned_offset_realloc|void *|void *Memory|SIZE_T Size|SIZE_T Alignment|SIZE_T Offset
+_aligned_offset_recalloc|void *|void *Memory|SIZE_T Count|SIZE_T Size|SIZE_T Alignment|SIZE_T Offset
+_aligned_realloc|void *|void *Memory|SIZE_T Size|SIZE_T Alignment
+_aligned_recalloc|void *|void *Memory|SIZE_T Count|SIZE_T Size|SIZE_T Alignment
+_assert|void|char *Message|char *File|uint Line
+_atodbl|int|void *Result|char *Str
+_atoflt|int|void *Result|char *Str
+_atoi64|longlong|char *String
+_atoldbl|int|void *Result|char *Str
+_byteswap_uint64|ulonglong|ulonglong Int64
+_byteswap_ulong|ULONGWORD|ULONGWORD Long
+_byteswap_ushort|ushort|ushort Short
+_c_exit|void
+_cexit|void
+_cgets|char *|char *Buffer
+_cgets_s|int|char *Buffer|SIZE_T Size|SIZE_T *SizeRead
+_cgetws|wchar_t *|wchar_t *Buffer
+_cgetws_s|int|wchar_t *Buffer|SIZE_T SizeInWords|SIZE_T *SizeRead
+_chdir|int|char *Path
+_chdrive|int|int Drive
+_chgsign|double|double X
+_chgsignf|float|float X
+_chmod|int|char *Filename|int Mode
+_chsize|int|int FileHandle|LONGWORD Size
+_chsize_s|int|int FileHandle|longlong Size
+_clearfp|uint
+_close|int|int FileHandle
+_commit|int|int FileHandle
+_configthreadlocale|int|int Flag
+_control87|uint|uint NewValue|uint Mask
+_controlfp|uint|uint NewValue|uint Mask
+_controlfp_s|int|uint *CurrentState|uint NewValue|uint Mask
+_copysign|double|double Number|double Sign
+_copysignf|float|float Number|float Sign
+_cprintf|int|char *Format
+_cprintf_p|int|char *Format
+_cprintf_s|int|char *Format
+_cputs|int|char *Str
+_cputws|int|wchar_t *String
+_creat|int|char *Filename|int PermissionMode
+_cscanf|int|char *Format
+_cscanf_s|int|char *Format
+_ctime32|char *|int *Time
+_ctime32_s|int|char *Buf|SIZE_T SizeInBytes|int *Time
+_ctime64|char *|longlong *Time
+_ctime64_s|int|char *Buf|SIZE_T SizeInBytes|longlong *Time
+_cwait|INT_PTR|int *TermStat|INT_PTR ProcHandle|int Action
+_cwprintf|int|wchar_t *Format
+_cwprintf_p|int|wchar_t *Format
+_cwprintf_s|int|wchar_t *Format
+_cwscanf|int|wchar_t *Format
+_cwscanf_s|int|wchar_t *Format
+_difftime32|double|int Time1|int Time2
+_difftime64|double|longlong Time1|longlong Time2
+_dup|int|int FileHandle
+_dup2|int|int FileHandleSrc|int FileHandleDst
+_dupenv_s|int|char **PBuffer|SIZE_T *PBufferSizeInBytes|char *VarName
+_ecvt|char *|double Val|int NumOfDigits|int *PtDec|int *PtSign
+_ecvt_s|int|char *DstBuf|SIZE_T Size|double Val|int NumOfDights|int *PtDec|int *PtSign
+_endthread|void
+_endthreadex|void|uint Retval
+_eof|int|int FileHandle
+_errno|int *
+_execl|INT_PTR|char *Filename|char *ArgList
+_execle|INT_PTR|char *Filename|char *ArgList
+_execlp|INT_PTR|char *Filename|char *ArgList
+_execlpe|INT_PTR|char *Filename|char *ArgList
+_execute_onexit_table|int|void *param1
+_execv|INT_PTR|char *Filename|char **ArgList
+_execve|INT_PTR|char *Filename|char **ArgList|char **Env
+_execvp|INT_PTR|char *Filename|char **ArgList
+_execvpe|INT_PTR|char *Filename|char **ArgList|char **Env
+_exit|void|int param1
+_expand|void *|void *Memory|SIZE_T NewSize
+_fclose_nolock|int|void *File
+_fcloseall|int
+_fcvt|char *|double Val|int NumOfDec|int *PtDec|int *PtSign
+_fcvt_s|int|char *DstBuf|SIZE_T Size|double Val|int NumOfDec|int *PtDec|int *PtSign
+_fdopen|void *|int FileHandle|char *Mode
+_fflush_nolock|int|void *File
+_fgetc_nolock|int|void *File
+_fgetchar|int
+_fgetwc_nolock|WINT|void *File
+_fgetwchar|WINT
+_filbuf|int|void *File
+_filelength|LONGWORD|int FileHandle
+_filelengthi64|longlong|int FileHandle
+_fileno|int|void *File
+_findclose|int|INT_PTR FindHandle
+_findfirst32|INT_PTR|char *Filename|void *FindData
+_findfirst32i64|INT_PTR|char *Filename|void *FindData
+_findfirst64|INT_PTR|char *Filename|void *FindData
+_findfirst64i32|INT_PTR|char *Filename|void *FindData
+_findnext32|int|INT_PTR FindHandle|void *FindData
+_findnext32i64|int|INT_PTR FindHandle|void *FindData
+_findnext64|int|INT_PTR FindHandle|void *FindData
+_findnext64i32|int|INT_PTR FindHandle|void *FindData
+_finite|int|double param1
+_finitef|int|float X
+_flsbuf|int|int Ch|void *File
+_flushall|int
+_fpclass|int|double param1
+_fpclassf|int|float X
+_fpreset|void
+_fprintf_p|int|void *File|char *Format
+_fputc_nolock|int|int Char|void *File
+_fputchar|int|int Ch
+_fputwc_nolock|WINT|wchar_t Ch|void *File
+_fputwchar|WINT|wchar_t Ch
+_fread_nolock|SIZE_T|void *DstBuf|SIZE_T ElementSize|SIZE_T Count|void *File
+_fread_nolock_s|SIZE_T|void *DstBuf|SIZE_T DstSize|SIZE_T ElementSize|SIZE_T Count|void *File
+_freea|void|void *Memory
+_fseek_nolock|int|void *File|LONGWORD Offset|int Origin
+_fseeki64|int|void *File|longlong Offset|int Origin
+_fseeki64_nolock|int|void *File|longlong Offset|int Origin
+_fsopen|void *|char *Filename|char *Mode|int ShFlag
+_fstat32|int|int FileDes|void *Stat
+_fstat32i64|int|int FileDes|void *Stat
+_fstat64|int|int FileDes|void *Stat
+_fstat64i32|int|int FileDes|void *Stat
+_ftell_nolock|LONGWORD|void *File
+_ftelli64|longlong|void *File
+_ftelli64_nolock|longlong|void *File
+_ftime32|void|void *Time
+_ftime32_s|int|void *Time
+_ftime64|void|void *Time
+_ftime64_s|int|void *Time
+_fullpath|char *|char *FullPath|char *Path|SIZE_T SizeInBytes
+_futime|int|int Desc|void *Utimbuf
+_futime32|int|int FileDes|void *Time
+_futime64|int|int FileDes|void *Time
+_fwrite_nolock|SIZE_T|void *DstBuf|SIZE_T Size|SIZE_T Count|void *File
+_gcvt|char *|double Val|int NumOfDigits|char *DstBuf
+_gcvt_s|int|char *DstBuf|SIZE_T Size|double Val|int NumOfDigits
+_get_amblksiz|int|SIZE_T *Value
+_get_daylight|int|int *Daylight
+_get_doserrno|int|ULONGWORD *Value
+_get_dstbias|int|LONGWORD *Daylight_savings_bias
+_get_errno|int|int *Value
+_get_fmode|int|int *PMode
+_get_heap_handle|INT_PTR
+_get_initial_narrow_environment|char **
+_get_initial_wide_environment|wchar_t **
+_get_narrow_winmain_command_line|char *
+_get_osfhandle|INT_PTR|int FileHandle
+_get_osplatform|int|uint *Value
+_get_osver|int|uint *Value
+_get_output_format|uint
+_get_pgmptr|int|char **Value
+_get_printf_count_output|int
+_get_sbh_threshold|SIZE_T
+_get_timezone|int|LONGWORD *Timezone
+_get_tzname|int|SIZE_T *ReturnValue|char *Buffer|SIZE_T SizeInBytes|int Index
+_get_wide_winmain_command_line|wchar_t *
+_get_winmajor|int|uint *Value
+_get_winminor|int|uint *Value
+_get_winver|int|uint *Value
+_get_wpgmptr|int|wchar_t **Value
+_getc_nolock|int|void *File
+_getch|int
+_getch_nolock|int
+_getche|int
+_getche_nolock|int
+_getcwd|char *|char *param1|int param2
+_getdcwd|char *|int Drive|char *DstBuf|int SizeInBytes
+_getdcwd_nolock|char *|int Drive|char *DstBuf|int SizeInBytes
+_getdiskfree|uint|uint Drive|void *DiskFree
+_getdllprocaddr|int|INT_PTR Handle|char *ProcedureName|INT_PTR Ordinal
+_getdrive|int
+_getdrives|ULONGWORD
+_getmaxstdio|int
+_getpid|int
+_getsystime|uint|void *Tm
+_getw|int|void *File
+_getwch|WINT
+_getwch_nolock|WINT
+_getwche|WINT
+_getwche_nolock|WINT
+_getws|wchar_t *|wchar_t *String
+_getws_s|wchar_t *|wchar_t *Str|SIZE_T SizeInWords
+_gmtime32|void *|int *Time
+_gmtime32_s|int|void *Tm|int *Time
+_gmtime64|void *|longlong *Time
+_gmtime64_s|int|void *Tm|longlong *Time
+_heapadd|int|void *Memory|SIZE_T Size
+_heapchk|int
+_heapmin|int
+_heapset|int|uint Fill
+_heapused|SIZE_T|SIZE_T *Used|SIZE_T *Commit
+_heapwalk|int|void *EntryInfo
+_hypot|double|double X|double Y
+_i64toa|char *|longlong Val|char *DstBuf|int Radix
+_i64toa_s|int|longlong Val|char *DstBuf|SIZE_T Size|int Radix
+_i64tow|wchar_t *|longlong Val|wchar_t *DstBuf|int Radix
+_i64tow_s|int|longlong Val|wchar_t *DstBuf|SIZE_T SizeInWords|int Radix
+_initialize_narrow_environment|int
+_initialize_onexit_table|int|void *param1
+_initialize_wide_environment|int
+_initterm|void|void *First|void *Last
+_initterm_e|int|void *First|void *Last
+_invalid_parameter_noinfo|void
+_invalid_parameter_noinfo_noreturn|void
+_invoke_watson|void|wchar_t *expression|wchar_t *function_name|wchar_t *file_name|uint line_number|ulonglong reserved
+_isatty|int|int FileHandle
+_isctype|int|int C|int Type
+_ismbblead|int|uint Ch
+_ismbbtrail|int|uint Ch
+_ismbcalnum|int|uint Ch
+_ismbcalpha|int|uint Ch
+_ismbcblank|int|uint Ch
+_ismbcdigit|int|uint Ch
+_ismbcgraph|int|uint Ch
+_ismbchira|int|uint Ch
+_ismbckata|int|uint Ch
+_ismbcl0|int|uint Ch
+_ismbcl1|int|uint Ch
+_ismbcl2|int|uint Ch
+_ismbclegal|int|uint Ch
+_ismbclower|int|uint Ch
+_ismbcprint|int|uint Ch
+_ismbcpunct|int|uint Ch
+_ismbcspace|int|uint Ch
+_ismbcsymbol|int|uint Ch
+_ismbcupper|int|uint Ch
+_ismbslead|int|byte *Str|byte *Pos
+_ismbstrail|int|byte *Str|byte *Pos
+_isnan|int|double param1
+_isnanf|int|float X
+_itoa|char *|int Value|char *Dest|int Radix
+_itoa_s|int|int Value|char *DstBuf|SIZE_T Size|int Radix
+_itow|wchar_t *|int Value|wchar_t *Dest|int Radix
+_itow_s|int|int Val|wchar_t *DstBuf|SIZE_T SizeInWords|int Radix
+_j0|double|double X
+_j1|double|double X
+_jn|double|int X|double Y
+_kbhit|int
+_lfind|void *|void *Key|void *Base|uint *NumOfElements|uint SizeOfElements|void *PtFuncCompare
+_lfind_s|void *|void *Key|void *Base|uint *NumOfElements|SIZE_T SizeOfElements|void *PtFuncCompare|void *Context
+_loaddll|INT_PTR|char *Filename
+_localtime32|void *|int *Time
+_localtime32_s|int|void *Tm|int *Time
+_localtime64|void *|longlong *Time
+_localtime64_s|int|void *Tm|longlong *Time
+_lock_file|void|void *File
+_locking|int|int FileHandle|int LockMode|LONGWORD NumOfBytes
+_logb|double|double param1
+_logbf|float|float X
+_lrotl|ULONGWORD|ULONGWORD param1|int param2
+_lrotr|ULONGWORD|ULONGWORD param1|int param2
+_lsearch|void *|void *Key|void *Base|uint *NumOfElements|uint SizeOfElements|void *PtFuncCompare
+_lsearch_s|void *|void *Key|void *Base|uint *NumOfElements|SIZE_T SizeOfElements|void *PtFuncCompare|void *Context
+_lseek|LONGWORD|int FileHandle|LONGWORD Offset|int Origin
+_lseeki64|longlong|int FileHandle|longlong Offset|int Origin
+_ltoa|char *|LONGWORD Value|char *Dest|int Radix
+_ltoa_s|int|LONGWORD Val|char *DstBuf|SIZE_T Size|int Radix
+_ltow|wchar_t *|LONGWORD Value|wchar_t *Dest|int Radix
+_ltow_s|int|LONGWORD Val|wchar_t *DstBuf|SIZE_T SizeInWords|int Radix
+_makepath|void|char *Path|char *Drive|char *Dir|char *Filename|char *Ext
+_makepath_s|int|char *PathResult|SIZE_T Size|char *Drive|char *Dir|char *Filename|char *Ext
+_matherr|int|void *param1
+_mbbtombc|uint|uint Ch
+_mbbtype|int|byte Ch|int CType
+_mbccpy|void|byte *Dst|byte *Src
+_mbccpy_s|int|byte *Dst|SIZE_T DstSizeInBytes|int *PCopied|byte *Src
+_mbcjistojms|uint|uint Ch
+_mbcjmstojis|uint|uint Ch
+_mbclen|SIZE_T|byte *Str
+_mbctohira|uint|uint Ch
+_mbctokata|uint|uint Ch
+_mbctolower|uint|uint Ch
+_mbctombb|uint|uint Ch
+_mbctoupper|uint|uint Ch
+_mbsbtype|int|byte *Str|SIZE_T Pos
+_mbscat_s|int|byte *Dst|SIZE_T SizeInBytes|byte *Src
+_mbschr|byte *|byte *Str|uint Ch
+_mbscmp|int|byte *Str1|byte *Str2
+_mbscoll|int|byte *Str1|byte *Str2
+_mbscpy_s|int|byte *Dst|SIZE_T SizeInBytes|byte *Src
+_mbscspn|SIZE_T|byte *Str|byte *Control
+_mbsdec|byte *|byte *Start|byte *Pos
+_mbsdup|byte *|byte *Str
+_mbsicmp|int|byte *Str1|byte *Str2
+_mbsicoll|int|byte *Str1|byte *Str2
+_mbsinc|byte *|byte *Ptr
+_mbslen|SIZE_T|byte *Str
+_mbslwr|byte *|byte *String
+_mbslwr_s|int|byte *Str|SIZE_T SizeInBytes
+_mbsnbcat|byte *|byte *Dest|byte *Source|SIZE_T Count
+_mbsnbcat_s|int|byte *Dst|SIZE_T DstSizeInBytes|byte *Src|SIZE_T MaxCount
+_mbsnbcmp|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsnbcnt|SIZE_T|byte *Str|SIZE_T MaxCount
+_mbsnbcoll|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsnbcpy|byte *|byte *Dest|byte *Source|SIZE_T Count
+_mbsnbcpy_s|int|byte *Dst|SIZE_T DstSizeInBytes|byte *Src|SIZE_T MaxCount
+_mbsnbicmp|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsnbicoll|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsnbset|byte *|byte *Str|uint Ch|SIZE_T MaxCount
+_mbsnbset_s|int|byte *Dst|SIZE_T DstSizeInBytes|uint Ch|SIZE_T MaxCount
+_mbsncat|byte *|byte *Dest|byte *Source|SIZE_T Count
+_mbsncat_s|int|byte *Dst|SIZE_T DstSizeInBytes|byte *Src|SIZE_T MaxCount
+_mbsnccnt|SIZE_T|byte *Str|SIZE_T MaxCount
+_mbsncmp|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsncoll|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsncpy|byte *|byte *Dest|byte *Source|SIZE_T Count
+_mbsncpy_s|int|byte *Dst|SIZE_T DstSizeInBytes|byte *Src|SIZE_T MaxCount
+_mbsnextc|uint|byte *Str
+_mbsnicmp|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsnicoll|int|byte *Str1|byte *Str2|SIZE_T MaxCount
+_mbsninc|byte *|byte *Str|SIZE_T Count
+_mbsnlen|SIZE_T|byte *Str|SIZE_T MaxCount
+_mbsnset|byte *|byte *Dst|uint Val|SIZE_T MaxCount
+_mbsnset_s|int|byte *Dst|SIZE_T DstSizeInBytes|uint Val|SIZE_T MaxCount
+_mbspbrk|byte *|byte *Str|byte *Control
+_mbsrchr|byte *|byte *Str|uint Ch
+_mbsrev|byte *|byte *Str
+_mbsset|byte *|byte *Str|uint Val
+_mbsset_s|int|byte *Dst|SIZE_T DstSizeInBytes|uint Val
+_mbsspn|SIZE_T|byte *Str|byte *Control
+_mbsspnp|byte *|byte *Str1|byte *Str2
+_mbsstr|byte *|byte *Str|byte *Substr
+_mbstok|byte *|byte *Str|byte *Delim
+_mbstok_s|byte *|byte *Str|byte *Delim|byte **Context
+_mbstrlen|SIZE_T|char *Str
+_mbstrnlen|SIZE_T|char *Str|SIZE_T MaxCount
+_mbsupr|byte *|byte *String
+_mbsupr_s|int|byte *Str|SIZE_T SizeInBytes
+_memccpy|void *|void *Dst|void *Src|int Val|SIZE_T MaxCount
+_memicmp|int|void *Buf1|void *Buf2|SIZE_T Size
+_mkdir|int|char *Path
+_mkgmtime|LONGWORD|void *Tm
+_mkgmtime32|int|void *Tm
+_mkgmtime64|longlong|void *Tm
+_mktemp|char *|char *TemplateName
+_mktemp_s|int|char *TemplateName|SIZE_T Size
+_mktime32|int|void *Tm
+_mktime64|longlong|void *Tm
+_mm_free|void|void *p
+_mm_malloc|void *|SIZE_T size|SIZE_T align
+_msize|SIZE_T|void *Memory
+_nextafter|double|double param1|double param2
+_nextafterf|float|float X|float Y
+_open|int|char *Filename|int OpenFlag
+_open_osfhandle|int|INT_PTR OSFileHandle|int Flags
+_pclose|int|void *File
+_pipe|int|int *PtHandles|uint PipeSize|int TextMode
+_popen|void *|char *Command|char *Mode
+_printf_p|int|char *Format
+_putc_nolock|int|int Char|void *File
+_putch|int|int Ch
+_putch_nolock|int|int Ch
+_putenv|int|char *EnvString
+_putenv_s|int|char *Name|char *Value
+_putw|int|int Word|void *File
+_putwch|WINT|wchar_t WCh
+_putwch_nolock|WINT|wchar_t WCh
+_putws|int|wchar_t *Str
+_read|int|int FileHandle|void *DstBuf|uint MaxCharCount
+_recalloc|void *|void *Memory|SIZE_T Count|SIZE_T Size
+_resetstkoflw|int
+_rmdir|int|char *Path
+_rmtmp|int
+_rotl|uint|uint Val|int Shift
+_rotl64|ulonglong|ulonglong Val|int Shift
+_rotr|uint|uint Val|int Shift
+_rotr64|ulonglong|ulonglong Value|int Shift
+_scalb|double|double param1|LONGWORD param2
+_scprintf|int|char *Format
+_scprintf_p|int|char *Format
+_scwprintf|int|wchar_t *Format
+_searchenv|void|char *Filename|char *EnvVar|char *ResultPath
+_searchenv_s|int|char *Filename|char *EnvVar|char *ResultPath|SIZE_T SizeInBytes
+_set_abort_behavior|uint|uint Flags|uint Mask
+_set_amblksiz|int|SIZE_T Value
+_set_doserrno|int|ULONGWORD Value
+_set_errno|int|int Value
+_set_error_mode|int|int Mode
+_set_fmode|int|int Mode
+_set_malloc_crt_max_wait|ULONGWORD|ULONGWORD NewValue
+_set_output_format|uint|uint Format
+_set_printf_count_output|int|int Value
+_set_sbh_threshold|int|SIZE_T NewValue
+_setjmp|int|void *param1
+_setjmpex|int|void *Buf|void *Frame
+_setmaxstdio|int|int Max
+_setmode|int|int FileHandle|int Mode
+_setsystime|uint|void *Tm|uint MilliSec
+_snprintf|int|char *Dest|SIZE_T Count|char *Format
+_snprintf_c|int|char *DstBuf|SIZE_T MaxCount|char *Format
+_snprintf_s|int|char *DstBuf|SIZE_T DstSize|SIZE_T MaxCount|char *Format
+_snscanf|int|char *Src|SIZE_T MaxCount|char *Format
+_snscanf_s|int|char *Src|SIZE_T MaxCount|char *Format
+_snwprintf|int|wchar_t *Dest|SIZE_T Count|wchar_t *Format
+_snwprintf_s|int|wchar_t *DstBuf|SIZE_T DstSize|SIZE_T MaxCount|wchar_t *Format
+_snwscanf|int|wchar_t *Src|SIZE_T MaxCount|wchar_t *Format
+_snwscanf_s|int|wchar_t *Src|SIZE_T MaxCount|wchar_t *Format
+_sopen|int|char *Filename|int OpenFlag|int ShareFlag
+_sopen_s|int|int *FileHandle|char *Filename|int OpenFlag|int ShareFlag|int PermissionMode
+_spawnl|INT_PTR|int Mode|char *Filename|char *ArgList
+_spawnle|INT_PTR|int Mode|char *Filename|char *ArgList
+_spawnlp|INT_PTR|int Mode|char *Filename|char *ArgList
+_spawnlpe|INT_PTR|int Mode|char *Filename|char *ArgList
+_spawnv|INT_PTR|int Mode|char *Filename|char **ArgList
+_spawnve|INT_PTR|int Mode|char *Filename|char **ArgList|char **Env
+_spawnvp|INT_PTR|int Mode|char *Filename|char **ArgList
+_spawnvpe|INT_PTR|int Mode|char *Filename|char **ArgList|char **Env
+_splitpath|void|char *FullPath|char *Drive|char *Dir|char *Filename|char *Ext
+_splitpath_s|int|char *FullPath|char *Drive|SIZE_T DriveSize|char *Dir|SIZE_T DirSize|char *Filename|SIZE_T FilenameSize|char *Ext|SIZE_T ExtSize
+_sprintf_p|int|char *Dst|SIZE_T MaxCount|char *Format
+_stat32|int|char *Name|void *Stat
+_stat32i64|int|char *Name|void *Stat
+_stat64|int|char *Name|void *Stat
+_stat64i32|int|char *Name|void *Stat
+_statusfp|uint
+_strcmpi|int|char *Str1|char *Str2
+_strdate|char *|char *Buffer
+_strdate_s|int|char *Buf|SIZE_T SizeInBytes
+_strdup|char *|char *Src
+_strerror|char *|char *ErrMsg
+_strerror_s|int|char *Buf|SIZE_T SizeInBytes|char *ErrMsg
+_stricmp|int|char *Str1|char *Str2
+_stricoll|int|char *Str1|char *Str2
+_strlwr|char *|char *String
+_strlwr_s|int|char *Str|SIZE_T Size
+_strncoll|int|char *Str1|char *Str2|SIZE_T MaxCount
+_strnicmp|int|char *Str1|char *Str2|SIZE_T MaxCount
+_strnicoll|int|char *Str1|char *Str2|SIZE_T MaxCount
+_strnset|char *|char *Str|int Val|SIZE_T MaxCount
+_strnset_s|int|char *Str|SIZE_T Size|int Val|SIZE_T MaxCount
+_strrev|char *|char *Str
+_strset|char *|char *Str|int Val
+_strset_s|int|char *Dst|SIZE_T DstSize|int Value
+_strtime|char *|char *Buffer
+_strtime_s|int|char *Buf|SIZE_T SizeInBytes
+_strtoi64|longlong|char *String|char **EndPtr|int Radix
+_strtoui64|ulonglong|char *String|char **EndPtr|int Radix
+_strupr|char *|char *String
+_strupr_s|int|char *Str|SIZE_T Size
+_swab|void|char *Buf1|char *Buf2|int SizeInBytes
+_swprintf|int|wchar_t *Dest|wchar_t *Format
+_tell|LONGWORD|int FileHandle
+_telli64|longlong|int FileHandle
+_tempnam|char *|char *DirName|char *FilePrefix
+_time32|int|int *Time
+_time64|longlong|longlong *Time
+_timespec32_get|int|void *Ts|int Base
+_timespec64_get|int|void *Ts|int Base
+_tolower|int|int C
+_toupper|int|int C
+_tzset|void
+_ui64toa|char *|ulonglong Val|char *DstBuf|int Radix
+_ui64toa_s|int|ulonglong Val|char *DstBuf|SIZE_T Size|int Radix
+_ui64tow|wchar_t *|ulonglong Val|wchar_t *DstBuf|int Radix
+_ui64tow_s|int|ulonglong Val|wchar_t *DstBuf|SIZE_T SizeInWords|int Radix
+_ultoa|char *|ULONGWORD Value|char *Dest|int Radix
+_ultoa_s|int|ULONGWORD Val|char *DstBuf|SIZE_T Size|int Radix
+_ultow|wchar_t *|ULONGWORD Value|wchar_t *Dest|int Radix
+_ultow_s|int|ULONGWORD Val|wchar_t *DstBuf|SIZE_T SizeInWords|int Radix
+_umask|int|int Mode
+_umask_s|int|int NewMode|int *OldMode
+_ungetc_nolock|int|int Ch|void *File
+_ungetch|int|int Ch
+_ungetch_nolock|int|int Ch
+_ungetwc_nolock|WINT|WINT Ch|void *File
+_ungetwch|WINT|WINT WCh
+_ungetwch_nolock|WINT|WINT WCh
+_unlink|int|char *Filename
+_unloaddll|int|INT_PTR Handle
+_unlock_fhandle|void|int Filehandle
+_unlock_file|void|void *File
+_utime|int|char *Filename|void *Utimbuf
+_utime32|int|char *Filename|void *Time
+_utime64|int|char *Filename|void *Time
+_waccess|int|wchar_t *Filename|int AccessMode
+_waccess_s|int|wchar_t *Filename|int AccessMode
+_wasctime|wchar_t *|void *Tm
+_wasctime_s|int|wchar_t *Buf|SIZE_T SizeInWords|void *Tm
+_wassert|void|wchar_t *Message|wchar_t *File|uint Line
+_wchdir|int|wchar_t *Path
+_wchmod|int|wchar_t *Filename|int Mode
+_wcreat|int|wchar_t *Filename|int PermissionMode
+_wcsdup|wchar_t *|wchar_t *Str
+_wcserror|wchar_t *|int ErrNum
+_wcserror_s|int|wchar_t *Buf|SIZE_T SizeInWords|int ErrNum
+_wcsicmp|int|wchar_t *Str1|wchar_t *Str2
+_wcsicoll|int|wchar_t *Str1|wchar_t *Str2
+_wcslwr|wchar_t *|wchar_t *String
+_wcslwr_s|int|wchar_t *Str|SIZE_T SizeInWords
+_wcsncoll|int|wchar_t *Str1|wchar_t *Str2|SIZE_T MaxCount
+_wcsnicmp|int|wchar_t *Str1|wchar_t *Str2|SIZE_T MaxCount
+_wcsnicoll|int|wchar_t *Str1|wchar_t *Str2|SIZE_T MaxCount
+_wcsnset|wchar_t *|wchar_t *Str|wchar_t Val|SIZE_T MaxCount
+_wcsnset_s|int|wchar_t *Dst|SIZE_T DstSizeInWords|wchar_t Val|SIZE_T MaxCount
+_wcsrev|wchar_t *|wchar_t *Str
+_wcsset|wchar_t *|wchar_t *Str|wchar_t Val
+_wcsset_s|int|wchar_t *Str|SIZE_T SizeInWords|wchar_t Val
+_wcstoi64|longlong|wchar_t *Str|wchar_t **EndPtr|int Radix
+_wcstok|wchar_t *|wchar_t *Str|wchar_t *Delim
+_wcstoui64|ulonglong|wchar_t *Str|wchar_t **EndPtr|int Radix
+_wcsupr|wchar_t *|wchar_t *String
+_wcsupr_s|int|wchar_t *Str|SIZE_T Size
+_wctime|wchar_t *|LONGWORD *Time
+_wctime32|wchar_t *|int *Time
+_wctime32_s|int|wchar_t *Buf|SIZE_T SizeInWords|int *Time
+_wctime64|wchar_t *|longlong *Time
+_wctime64_s|int|wchar_t *Buf|SIZE_T SizeInWords|longlong *Time
+_wctime_s|int|wchar_t *Buffer|SIZE_T SizeInWords|LONGWORD *Time
+_wdupenv_s|int|wchar_t **Buffer|SIZE_T *BufferSizeInWords|wchar_t *VarName
+_wexecl|INT_PTR|wchar_t *Filename|wchar_t *ArgList
+_wexecle|INT_PTR|wchar_t *Filename|wchar_t *ArgList
+_wexeclp|INT_PTR|wchar_t *Filename|wchar_t *ArgList
+_wexeclpe|INT_PTR|wchar_t *Filename|wchar_t *ArgList
+_wexecv|INT_PTR|wchar_t *Filename|wchar_t **ArgList
+_wexecve|INT_PTR|wchar_t *Filename|wchar_t **ArgList|wchar_t **Env
+_wexecvp|INT_PTR|wchar_t *Filename|wchar_t **ArgList
+_wexecvpe|INT_PTR|wchar_t *Filename|wchar_t **ArgList|wchar_t **Env
+_wfdopen|void *|int FileHandle|wchar_t *Mode
+_wfindfirst32|INT_PTR|wchar_t *Filename|void *FindData
+_wfindfirst32i64|INT_PTR|wchar_t *Filename|void *FindData
+_wfindfirst64|INT_PTR|wchar_t *Filename|void *FindData
+_wfindfirst64i32|INT_PTR|wchar_t *Filename|void *FindData
+_wfindnext32|int|INT_PTR FindHandle|void *FindData
+_wfindnext32i64|int|INT_PTR FindHandle|void *FindData
+_wfindnext64|int|INT_PTR FindHandle|void *FindData
+_wfindnext64i32|int|INT_PTR FindHandle|void *FindData
+_wfopen|void *|wchar_t *Filename|wchar_t *Mode
+_wfopen_s|int|void **File|wchar_t *Filename|wchar_t *Mode
+_wfreopen|void *|wchar_t *Filename|wchar_t *Mode|void *OldFile
+_wfreopen_s|int|void **File|wchar_t *Filename|wchar_t *Mode|void *OldFile
+_wfsopen|void *|wchar_t *Filename|wchar_t *Mode|int ShFlag
+_wfullpath|wchar_t *|wchar_t *FullPath|wchar_t *Path|SIZE_T SizeInWords
+_wgetcwd|wchar_t *|wchar_t *DstBuf|int SizeInWords
+_wgetdcwd|wchar_t *|int Drive|wchar_t *DstBuf|int SizeInWords
+_wgetdcwd_nolock|wchar_t *|int Drive|wchar_t *DstBuf|int SizeInWords
+_wgetenv|wchar_t *|wchar_t *VarName
+_wgetenv_s|int|SIZE_T *ReturnSize|wchar_t *DstBuf|SIZE_T DstSizeInWords|wchar_t *VarName
+_wmakepath|void|wchar_t *ResultPath|wchar_t *Drive|wchar_t *Dir|wchar_t *Filename|wchar_t *Ext
+_wmakepath_s|int|wchar_t *PathResult|SIZE_T SizeInWords|wchar_t *Drive|wchar_t *Dir|wchar_t *Filename|wchar_t *Ext
+_wmkdir|int|wchar_t *Path
+_wmktemp|wchar_t *|wchar_t *TemplateName
+_wmktemp_s|int|wchar_t *TemplateName|SIZE_T SizeInWords
+_wopen|int|wchar_t *Filename|int OpenFlag
+_wperror|void|wchar_t *ErrMsg
+_wpopen|void *|wchar_t *Command|wchar_t *Mode
+_wputenv|int|wchar_t *EnvString
+_wputenv_s|int|wchar_t *Name|wchar_t *Value
+_wremove|int|wchar_t *Filename
+_wrename|int|wchar_t *OldFilename|wchar_t *NewFilename
+_write|int|int FileHandle|void *Buf|uint MaxCharCount
+_wrmdir|int|wchar_t *Path
+_wsearchenv|void|wchar_t *Filename|wchar_t *EnvVar|wchar_t *ResultPath
+_wsearchenv_s|int|wchar_t *Filename|wchar_t *EnvVar|wchar_t *ResultPath|SIZE_T SizeInWords
+_wsetlocale|wchar_t *|int Category|wchar_t *Locale
+_wsopen|int|wchar_t *Filename|int OpenFlag|int ShareFlag
+_wsopen_s|int|int *FileHandle|wchar_t *Filename|int OpenFlag|int ShareFlag|int PermissionFlag
+_wspawnl|INT_PTR|int Mode|wchar_t *Filename|wchar_t *ArgList
+_wspawnle|INT_PTR|int Mode|wchar_t *Filename|wchar_t *ArgList
+_wspawnlp|INT_PTR|int Mode|wchar_t *Filename|wchar_t *ArgList
+_wspawnlpe|INT_PTR|int Mode|wchar_t *Filename|wchar_t *ArgList
+_wspawnv|INT_PTR|int Mode|wchar_t *Filename|wchar_t **ArgList
+_wspawnve|INT_PTR|int Mode|wchar_t *Filename|wchar_t **ArgList|wchar_t **Env
+_wspawnvp|INT_PTR|int Mode|wchar_t *Filename|wchar_t **ArgList
+_wspawnvpe|INT_PTR|int Mode|wchar_t *Filename|wchar_t **ArgList|wchar_t **Env
+_wsplitpath|void|wchar_t *FullPath|wchar_t *Drive|wchar_t *Dir|wchar_t *Filename|wchar_t *Ext
+_wsplitpath_s|int|wchar_t *FullPath|wchar_t *Drive|SIZE_T DriveSizeInWords|wchar_t *Dir|SIZE_T DirSizeInWords|wchar_t *Filename|SIZE_T FilenameSizeInWords|wchar_t *Ext|SIZE_T ExtSizeInWords
+_wstat32|int|wchar_t *Name|void *Stat
+_wstat32i64|int|wchar_t *Name|void *Stat
+_wstat64|int|wchar_t *Name|void *Stat
+_wstat64i32|int|wchar_t *Name|void *Stat
+_wstrdate|wchar_t *|wchar_t *Buffer
+_wstrdate_s|int|wchar_t *Buf|SIZE_T SizeInWords
+_wstrtime|wchar_t *|wchar_t *Buffer
+_wstrtime_s|int|wchar_t *Buf|SIZE_T SizeInWords
+_wsystem|int|wchar_t *Command
+_wtempnam|wchar_t *|wchar_t *Directory|wchar_t *FilePrefix
+_wtmpnam|wchar_t *|wchar_t *Buffer
+_wtmpnam_s|int|wchar_t *DstBuf|SIZE_T SizeInWords
+_wtof|double|wchar_t *Str
+_wtoi|int|wchar_t *Str
+_wtoi64|longlong|wchar_t *Str
+_wtol|LONGWORD|wchar_t *Str
+_wunlink|int|wchar_t *Filename
+_wutime|int|wchar_t *Filename|void *Utimbuf
+_wutime32|int|wchar_t *Filename|void *Time
+_wutime64|int|wchar_t *Filename|void *Time
+_y0|double|double X
+_y1|double|double X
+_yn|double|int X|double Y
+abort|void
+abs|int|int param1
+access|int|char *Filename|int AccessMode
+acos|double|double param1
+acosf|float|float param1
+acosh|double|double param1
+acoshf|float|float param1
+asctime|char *|void *Tm
+asctime_s|int|char *Buf|SIZE_T SizeInWords|void *Tm
+asin|double|double param1
+asinf|float|float param1
+asinh|double|double param1
+asinhf|float|float param1
+asprintf|int|char **ret|char *format|...
+at_quick_exit|int|void *param1
+atan|double|double param1
+atan2|double|double param1|double param2
+atan2f|float|float param1|float param2
+atanf|float|float param1
+atanh|double|double param1
+atanhf|float|float param1
+atexit|int|void *param1
+atof|double|char *String
+atoi|int|char *Str
+atol|LONGWORD|char *Str
+atoll|longlong|char *param1
+bsearch|void *|void *Key|void *Base|SIZE_T NumOfElements|SIZE_T SizeOfElements|void *PtFuncCompare
+bsearch_s|void *|void *Key|void *Base|SIZE_T NumOfElements|SIZE_T SizeOfElements|void *PtFuncCompare|void *Context
+btowc|WINT|int param1
+calloc|void *|SIZE_T NumOfElements|SIZE_T SizeOfElements
+cbrt|double|double param1
+cbrtf|float|float param1
+ceil|double|double param1
+ceilf|float|float param1
+cgets|char *|char *Buffer
+chdir|int|char *param1
+chgsign|double|double param1
+chmod|int|char *param1|int param2
+chsize|int|int FileHandle|LONGWORD Size
+clearerr|void|void *File
+clearerr_s|int|void *File
+clock_getres|int|int clock_id|void *res
+clock_getres32|int|int clock_id|void *res
+clock_getres64|int|int clock_id|void *res
+clock_gettime|int|int clock_id|void *tp
+clock_gettime32|int|int clock_id|void *tp
+clock_gettime64|int|int clock_id|void *tp
+clock_nanosleep|int|int clock_id|int flags|void *request|void *remain
+clock_nanosleep32|int|int clock_id|int flags|void *request|void *remain
+clock_nanosleep64|int|int clock_id|int flags|void *request|void *remain
+clock_settime|int|int clock_id|void *tp
+clock_settime32|int|int clock_id|void *tp
+clock_settime64|int|int clock_id|void *tp
+close|int|int FileHandle
+copysign|double|double param1|double param2
+copysignf|float|float param1|float param2
+cos|double|double param1
+cosf|float|float param1
+cosh|double|double param1
+coshf|float|float param1
+cprintf|int|char *Format
+cputs|int|char *Str
+creat|int|char *Filename|int PermissionMode
+creat64|int|char *Filename|int PermissionMode
+cscanf|int|char *Format
+ctime|char *|LONGWORD *Time
+ctime_s|int|char *Buf|SIZE_T SizeInBytes|LONGWORD *Time
+cwait|INT_PTR|int *TermStat|INT_PTR ProcHandle|int Action
+difftime|double|LONGWORD Time1|LONGWORD Time2
+dup|int|int FileHandle
+dup2|int|int FileHandleSrc|int FileHandleDst
+ecvt|char *|double Val|int NumOfDigits|int *PtDec|int *PtSign
+eof|int|int FileHandle
+erf|double|double param1
+erfc|double|double param1
+erfcf|float|float param1
+erff|float|float param1
+execl|int|char *Filename|char *ArgList
+execle|int|char *Filename|char *ArgList
+execlp|int|char *Filename|char *ArgList
+execlpe|int|char *Filename|char *ArgList
+execv|int|char *Filename|char **ArgList
+execve|int|char *Filename|char **ArgList|char **Env
+execvp|int|char *Filename|char **ArgList
+execvpe|int|char *Filename|char **ArgList|char **Env
+exit|void|int param1
+exp|double|double param1
+exp2|double|double param1
+exp2f|float|float param1
+expf|float|float param1
+expm1|double|double param1
+expm1f|float|float param1
+fabs|double|double param1
+fabsf|float|float param1
+fclose|int|void *File
+fcloseall|int
+fcvt|char *|double Val|int NumOfDec|int *PtDec|int *PtSign
+fdim|double|double param1|double param2
+fdimf|float|float param1|float param2
+fdopen|void *|int FileHandle|char *Format
+feclearexcept|int|int Flags
+fedisableexcept|int|int Excepts
+feenableexcept|int|int Excepts
+fegetenv|int|void *Envp
+fegetexcept|int
+fegetexceptflag|int|void *Flagp|int Excepts
+fegetround|int
+feholdexcept|int|void *Envp
+feof|int|void *File
+feraiseexcept|int|int Excepts
+ferror|int|void *File
+fesetenv|int|void *Envp
+fesetexceptflag|int|void *Flagp|int Excepts
+fesetround|int|int Mode
+fetestexcept|int|int Excepts
+feupdateenv|int|void *Envp
+fflush|int|void *File
+fgetc|int|void *File
+fgetchar|int
+fgetpos|int|void *File|void *Pos
+fgetpos64|int|void *File|void *Pos
+fgets|char *|char *Buf|int MaxCount|void *File
+fgetwc|WINT|void *File
+fgetws|wchar_t *|wchar_t *Dst|int SizeInWords|void *File
+filelength|LONGWORD|int FileHandle
+fileno|int|void *File
+finite|int|double param1
+floor|double|double param1
+floorf|float|float param1
+flushall|int
+fma|double|double param1|double param2|double param3
+fmaf|float|float param1|float param2|float param3
+fmax|double|double param1|double param2
+fmaxf|float|float param1|float param2
+fmin|double|double param1|double param2
+fminf|float|float param1|float param2
+fmod|double|double param1|double param2
+fmodf|float|float param1|float param2
+fopen|void *|char *param1|char *param2
+fopen64|void *|char *filename|char *mode
+fopen_s|int|void **File|char *Filename|char *Mode
+fpclass|int|double param1
+fpreset|void
+fprintf|int|void *param1|char *param2|...
+fprintf_s|int|void *File|char *Format
+fputc|int|int Ch|void *File
+fputchar|int|int Ch
+fputs|int|char *Str|void *File
+fputwc|WINT|wchar_t Ch|void *File
+fputws|int|wchar_t *Str|void *File
+fread_s|SIZE_T|void *DstBuf|SIZE_T DstSize|SIZE_T ElementSize|SIZE_T Count|void *File
+free|void|void *param1
+freopen|void *|char *Filename|char *Mode|void *File
+freopen64|void *|char *Filename|char *Mode|void *File
+freopen_s|int|void **File|char *Filename|char *Mode|void *Stream
+frexp|double|double param1|int *param2
+frexpf|float|float param1|int *param2
+fscanf|int|void *param1|char *param2|...
+fscanf_s|int|void *File|char *Format
+fseek|int|void *File|LONGWORD Offset|int Origin
+fsetpos|int|void *File|void *Pos
+fsetpos64|int|void *File|void *Pos
+fstat|int|int Desc|void *Stat
+fstat64|int|int Desc|void *Stat
+ftell|LONGWORD|void *File
+ftime|int|void *param1
+fwide|int|void *stream|int mode
+fwprintf|int|void *stream|wchar_t *format|...
+fwprintf_s|int|void *File|wchar_t *Format
+fwscanf|int|void *stream|wchar_t *format|...
+fwscanf_s|int|void *File|wchar_t *Format
+gcvt|char *|double Val|int NumOfDigits|char *DstBuf
+getc|int|void *File
+getch|int
+getchar|int
+getche|int
+getcwd|char *|char *param1|int param2
+getenv|char *|char *VarName
+getenv_s|int|SIZE_T *ReturnSize|char *DstBuf|SIZE_T DstSize|char *VarName
+getpid|int
+gets|char *|char *Buffer
+gets_s|char *|char *param1|SIZE_T param2
+getw|int|void *File
+getwc|WINT|void *File
+getwchar|WINT
+gmtime|void *|LONGWORD *Time
+gmtime_s|int|void *Tm|LONGWORD *Time
+hypot|double|double param1|double param2
+hypotf|float|float param1|float param2
+ilogb|int|double param1
+ilogbf|int|float param1
+isalnum|int|int param1
+isalpha|int|int param1
+isatty|int|int FileHandle
+isblank|int|int param1
+iscntrl|int|int param1
+isdigit|int|int param1
+isgraph|int|int param1
+isleadbyte|int|int C
+islower|int|int param1
+isprint|int|int param1
+ispunct|int|int param1
+isspace|int|int param1
+isupper|int|int param1
+iswalnum|int|WINT C
+iswalpha|int|WINT C
+iswascii|int|WINT C
+iswblank|int|WINT C
+iswcntrl|int|WINT C
+iswdigit|int|WINT C
+iswgraph|int|WINT C
+iswlower|int|WINT C
+iswprint|int|WINT C
+iswpunct|int|WINT C
+iswspace|int|WINT C
+iswupper|int|WINT C
+iswxdigit|int|WINT C
+isxdigit|int|int param1
+itoa|char *|int Val|char *DstBuf|int Radix
+j0|double|double param1
+j1|double|double param1
+jn|double|int param1|double param2
+kbhit|int
+labs|LONGWORD|LONGWORD param1
+ldexp|double|double param1|int param2
+ldexpf|float|float param1|int param2
+lfind|void *|void *Key|void *Base|uint *NumOfElements|uint SizeOfElements|void *PtFuncCompare
+lgamma|double|double param1
+lgammaf|float|float param1
+llabs|longlong|longlong param1
+llrint|longlong|double param1
+llrintf|longlong|float param1
+llround|longlong|double param1
+llroundf|longlong|float param1
+lltoa|char *|longlong param1|char *param2|int param3
+lltow|wchar_t *|longlong param1|wchar_t *param2|int param3
+localeconv|void *
+localtime|void *|LONGWORD *Time
+localtime_s|int|void *Tm|LONGWORD *Time
+locking|int|int FileHandle|int LockMode|LONGWORD NumOfBytes
+log|double|double param1
+log10|double|double param1
+log10f|float|float param1
+log1p|double|double param1
+log1pf|float|float param1
+log2|double|double param1
+log2f|float|float param1
+logb|double|double param1
+logbf|float|float param1
+logf|float|float param1
+longjmp|void|void *param1|int param2
+lrint|LONGWORD|double param1
+lrintf|LONGWORD|float param1
+lround|LONGWORD|double param1
+lroundf|LONGWORD|float param1
+lsearch|void *|void *Key|void *Base|uint *NumOfElements|uint SizeOfElements|void *PtFuncCompare
+lseek|longlong|int FileHandle|longlong Offset|int Origin
+ltoa|char *|LONGWORD Val|char *DstBuf|int Radix
+malloc|void *|SIZE_T Size
+mblen|int|char *Ch|SIZE_T MaxCount
+mbrlen|SIZE_T|char *Ch|SIZE_T SizeInBytes|void *State
+mbrtowc|SIZE_T|wchar_t *DstCh|char *SrcCh|SIZE_T SizeInBytes|void *State
+mbsinit|int|void *ps
+mbsrtowcs|SIZE_T|wchar_t *Dest|char **PSrc|SIZE_T Count|void *State
+mbsrtowcs_s|int|SIZE_T *Retval|wchar_t *Dst|SIZE_T SizeInWords|char **PSrc|SIZE_T N|void *State
+mbstowcs|SIZE_T|wchar_t *Dest|char *Source|SIZE_T MaxCount
+mbstowcs_s|int|SIZE_T *PtNumOfCharConverted|wchar_t *DstBuf|SIZE_T SizeInWords|char *SrcBuf|SIZE_T MaxCount
+mbtowc|int|wchar_t *DstCh|char *SrcCh|SIZE_T SrcSizeInBytes
+memccpy|void *|void *Dst|void *Src|int Val|SIZE_T Size
+memchr|void *|void *Buf|int Val|SIZE_T MaxCount
+memcmp|int|void *Buf1|void *Buf2|SIZE_T Size
+memcpy|void *|void *Dst|void *Src|SIZE_T Size
+memcpy_s|int|void *dest|SIZE_T numberOfElements|void *src|SIZE_T count
+memicmp|int|void *Buf1|void *Buf2|SIZE_T Size
+memmove|void *|void *Dst|void *Src|SIZE_T Size
+memmove_s|int|void *dest|SIZE_T numberOfElements|void *src|SIZE_T count
+mempcpy|void *|void *Dst|void *Src|SIZE_T Size
+memset|void *|void *Dst|int Val|SIZE_T Size
+memset_explicit|void *|void *Dst|int Val|SIZE_T Size
+mingw_getsp|void *
+mingw_gettimeofday|int|void *p|void *z
+mkdir|int|char *param1
+mkdtemp|char *|char *TemplateName
+mkstemp|int|char *TemplateName
+mktemp|char *|char *param1
+mktime|LONGWORD|void *Tm
+modf|double|double param1|double *param2
+modff|float|float param1|float *param2
+nan|double|char *param1
+nanf|float|char *param1
+nanosleep|int|void *request|void *remain
+nanosleep32|int|void *request|void *remain
+nanosleep64|int|void *request|void *remain
+nearbyint|double|double param1
+nearbyintf|float|float param1
+nextafter|double|double param1|double param2
+nextafterf|float|float param1|float param2
+open|int|char *Filename|int OpenFlag
+open64|int|char *Filename|int OpenFlag
+perror|void|char *ErrMsg
+pow|double|double param1|double param2
+powf|float|float param1|float param2
+printf|int|char *param1|...
+printf_s|int|char *Format
+putc|int|int Ch|void *File
+putch|int|int Ch
+putchar|int|int Ch
+putenv|int|char *EnvString
+puts|int|char *Str
+putw|int|int Ch|void *File
+putwc|WINT|wchar_t Ch|void *File
+putwchar|WINT|wchar_t Ch
+qsort|void|void *Base|SIZE_T NumOfElements|SIZE_T SizeOfElements|void *PtFuncCompare
+qsort_s|void|void *Base|SIZE_T NumOfElements|SIZE_T SizeOfElements|void *PtFuncCompare|void *Context
+quick_exit|void|int Code
+raise|int|int SigNum
+rand|int
+read|int|int FileHandle|void *DstBuf|uint MaxCharCount
+realloc|void *|void *Memory|SIZE_T NewSize
+remainder|double|double param1|double param2
+remainderf|float|float param1|float param2
+remove|int|char *Filename
+remquo|double|double param1|double param2|int *param3
+remquof|float|float param1|float param2|int *param3
+rename|int|char *OldFilename|char *NewFilename
+rewind|void|void *File
+rint|double|double param1
+rintf|float|float param1
+rmdir|int|char *param1
+rmtmp|int
+round|double|double param1
+roundf|float|float param1
+scalbln|double|double param1|LONGWORD param2
+scalblnf|float|float param1|LONGWORD param2
+scalbn|double|double param1|int param2
+scalbnf|float|float param1|int param2
+scanf|int|char *param1|...
+scanf_s|int|char *Format
+setbuf|void|void *File|char *Buffer
+setlocale|char *|int Category|char *Locale
+setmode|int|int FileHandle|int Mode
+setvbuf|int|void *File|char *Buf|int Mode|SIZE_T Size
+sin|double|double param1
+sincos|void|double param1|double *param2|double *param3
+sincosf|void|float param1|float *param2|float *param3
+sinf|float|float param1
+sinh|double|double param1
+sinhf|float|float param1
+snprintf|int|char *stream|SIZE_T n|char *format|...
+snwprintf|int|wchar_t *stream|SIZE_T n|wchar_t *format|...
+sopen|int|char *Filename|int OpenFlag|int ShareFlag
+spawnl|INT_PTR|int param1|char *Filename|char *ArgList
+spawnle|INT_PTR|int param1|char *Filename|char *ArgList
+spawnlp|INT_PTR|int param1|char *Filename|char *ArgList
+spawnlpe|INT_PTR|int param1|char *Filename|char *ArgList
+spawnv|INT_PTR|int param1|char *Filename|char **ArgList
+spawnve|INT_PTR|int param1|char *Filename|char **ArgList|char **Env
+spawnvp|INT_PTR|int param1|char *Filename|char **ArgList
+spawnvpe|INT_PTR|int param1|char *Filename|char **ArgList|char **Env
+sprintf|int|char *param1|char *param2|...
+sprintf_s|int|char *DstBuf|SIZE_T DstSize|char *Format
+sqrt|double|double param1
+sqrtf|float|float param1
+srand|void|uint Seed
+sscanf|int|char *param1|char *param2|...
+sscanf_s|int|char *Src|char *Format
+stat|int|char *Filename|void *Stat
+stat64|int|char *Filename|void *Stat
+strcasecmp|int|char *param1|char *param2
+strcat|char *|char *param1|char *param2
+strcat_s|int|char *Dst|SIZE_T SizeInBytes|char *Src
+strchr|char *|char *param1|int param2
+strcmp|int|char *param1|char *param2
+strcmpi|int|char *Str1|char *Str2
+strcoll|int|char *Str1|char *Str2
+strcpy|char *|char *param1|char *param2
+strcpy_s|int|char *Dst|SIZE_T SizeInBytes|char *Src
+strdup|char *|char *param1
+strerror|char *|int param1
+strerror_s|int|char *Buf|SIZE_T SizeInBytes|int ErrNum
+strftime|SIZE_T|char *Buf|SIZE_T SizeInBytes|char *Format|void *Tm
+stricmp|int|char *Str1|char *Str2
+strlwr|char *|char *Str
+strncasecmp|int|char *param1|char *param2|SIZE_T param3
+strncat|char *|char *Dest|char *Source|SIZE_T Count
+strncat_s|int|char *Dst|SIZE_T DstSizeInChars|char *Src|SIZE_T MaxCount
+strncmp|int|char *Str1|char *Str2|SIZE_T MaxCount
+strncpy|char *|char *Dest|char *Source|SIZE_T Count
+strncpy_s|int|char *Dst|SIZE_T DstSizeInChars|char *Src|SIZE_T MaxCount
+strndup|char *|char *Src|SIZE_T MaxCount
+strnicmp|int|char *Str1|char *Str|SIZE_T MaxCount
+strnlen|SIZE_T|char *Str|SIZE_T MaxCount
+strnlen_s|SIZE_T|char *src|SIZE_T count
+strnset|char *|char *Str|int Val|SIZE_T MaxCount
+strpbrk|char *|char *param1|char *param2
+strrchr|char *|char *param1|int param2
+strrev|char *|char *Str
+strset|char *|char *Str|int Val
+strstr|char *|char *param1|char *param2
+strtod|double|char *Str|char **EndPtr
+strtof|float|char *Str|char **EndPtr
+strtok|char *|char *param1|char *param2
+strtok_r|char *|char *Str|char *Delim|char **last
+strtok_s|char *|char *Str|char *Delim|char **Context
+strtol|LONGWORD|char *param1|char **param2|int param3
+strtoll|longlong|char *param1|char **param2|int param3
+strtoul|ULONGWORD|char *param1|char **param2|int param3
+strtoull|ulonglong|char *param1|char **param2|int param3
+strupr|char *|char *Str
+swab|void|char *Buf1|char *Buf2|int SizeInBytes
+swprintf|int|wchar_t *stream|SIZE_T n|wchar_t *format|...
+swprintf_s|int|wchar_t *DstBuf|SIZE_T DstSize|wchar_t *Format
+swscanf|int|wchar_t *source|wchar_t *format|...
+swscanf_s|int|wchar_t *Src|wchar_t *Format
+system|int|char *Command
+tan|double|double param1
+tanf|float|float param1
+tanh|double|double param1
+tanhf|float|float param1
+tell|LONGWORD|int FileHandle
+tempnam|char *|char *Directory|char *FilePrefix
+tgamma|double|double param1
+tgammaf|float|float param1
+time|LONGWORD|LONGWORD *Time
+timespec_get|int|void *Ts|int Base
+tmpfile|void *
+tmpfile64|void *
+tmpfile_s|int|void **File
+tmpnam|char *|char *Buffer
+tmpnam_s|int|char *param1|SIZE_T param2
+tolower|int|int param1
+toupper|int|int param1
+towlower|WINT|WINT C
+towupper|WINT|WINT C
+trunc|double|double param1
+truncf|float|float param1
+twalk|void|void *param1|void *param2
+tzset|void
+ulltoa|char *|ulonglong param1|char *param2|int param3
+ulltow|wchar_t *|ulonglong param1|wchar_t *param2|int param3
+ultoa|char *|ULONGWORD Val|char *Dstbuf|int Radix
+umask|int|int Mode
+ungetc|int|int Ch|void *File
+ungetch|int|int Ch
+ungetwc|WINT|WINT Ch|void *File
+unlink|int|char *Filename
+utime|int|char *param1|void *param2
+wcrtomb|SIZE_T|char *Dest|wchar_t Source|void *State
+wcrtomb_s|int|SIZE_T *Retval|char *Dst|SIZE_T SizeInBytes|wchar_t Ch|void *State
+wcscat|wchar_t *|wchar_t *Dest|wchar_t *Source
+wcscat_s|int|wchar_t *Dst|SIZE_T SizeInWords|wchar_t *Src
+wcschr|ushort *|ushort *param1|ushort param2
+wcscmp|int|ushort *param1|ushort *param2
+wcscoll|int|wchar_t *Str1|wchar_t *Str2
+wcscpy|wchar_t *|wchar_t *Dest|wchar_t *Source
+wcscpy_s|int|wchar_t *Dst|SIZE_T SizeInWords|wchar_t *Src
+wcscspn|SIZE_T|wchar_t *Str|wchar_t *Control
+wcsdup|wchar_t *|wchar_t *Str
+wcsftime|SIZE_T|wchar_t *Buf|SIZE_T SizeInWords|wchar_t *Format|void *Tm
+wcsicmp|int|wchar_t *Str1|wchar_t *Str2
+wcsicoll|int|wchar_t *Str1|wchar_t *Str2
+wcslwr|wchar_t *|wchar_t *Str
+wcsncat|wchar_t *|wchar_t *Dest|wchar_t *Source|SIZE_T Count
+wcsncat_s|int|wchar_t *Dst|SIZE_T DstSizeInChars|wchar_t *Src|SIZE_T MaxCount
+wcsncmp|int|wchar_t *Str1|wchar_t *Str2|SIZE_T MaxCount
+wcsncpy|wchar_t *|wchar_t *Dest|wchar_t *Source|SIZE_T Count
+wcsncpy_s|int|wchar_t *Dst|SIZE_T DstSizeInChars|wchar_t *Src|SIZE_T MaxCount
+wcsnicmp|int|wchar_t *Str1|wchar_t *Str2|SIZE_T MaxCount
+wcsnlen|SIZE_T|wchar_t *Src|SIZE_T MaxCount
+wcsnlen_s|SIZE_T|wchar_t *src|SIZE_T count
+wcsnset|wchar_t *|wchar_t *Str|wchar_t Val|SIZE_T MaxCount
+wcspbrk|wchar_t *|wchar_t *Str|wchar_t *Control
+wcsrchr|wchar_t *|wchar_t *Str|wchar_t Ch
+wcsrev|wchar_t *|wchar_t *Str
+wcsrtombs|SIZE_T|char *Dest|wchar_t **PSource|SIZE_T Count|void *State
+wcsrtombs_s|int|SIZE_T *Retval|char *Dst|SIZE_T SizeInBytes|wchar_t **Src|SIZE_T Size|void *State
+wcsset|wchar_t *|wchar_t *Str|wchar_t Val
+wcsspn|SIZE_T|wchar_t *Str|wchar_t *Control
+wcsstr|wchar_t *|wchar_t *Str|wchar_t *SubStr
+wcstod|double|wchar_t *Str|wchar_t **EndPtr
+wcstof|float|wchar_t *nptr|wchar_t **endptr
+wcstok|wchar_t *|wchar_t *Str|wchar_t *Delim|wchar_t **Ptr
+wcstok_s|wchar_t *|wchar_t *Str|wchar_t *Delim|wchar_t **Context
+wcstol|LONGWORD|wchar_t *Str|wchar_t **EndPtr|int Radix
+wcstoll|longlong|wchar_t *nptr|wchar_t **endptr|int base
+wcstombs|SIZE_T|char *Dest|wchar_t *Source|SIZE_T MaxCount
+wcstombs_s|int|SIZE_T *PtNumOfCharConverted|char *Dst|SIZE_T DstSizeInBytes|wchar_t *Src|SIZE_T MaxCountInBytes
+wcstoul|ULONGWORD|wchar_t *Str|wchar_t **EndPtr|int Radix
+wcstoull|ulonglong|wchar_t *nptr|wchar_t **endptr|int base
+wcsupr|wchar_t *|wchar_t *Str
+wcsxfrm|SIZE_T|wchar_t *Dst|wchar_t *Src|SIZE_T MaxCount
+wctob|int|WINT WCh
+wctomb|int|char *MbCh|wchar_t WCh
+wctomb_s|int|int *SizeConverted|char *MbCh|SIZE_T SizeInBytes|wchar_t WCh
+wmemchr|ushort *|wchar_t *s|wchar_t c|SIZE_T n
+wmemcmp|int|wchar_t *s1|wchar_t *s2|SIZE_T n
+wmemcpy|ushort *|wchar_t *s1|wchar_t *s2|SIZE_T n
+wmemcpy_s|int|wchar_t *dest|SIZE_T numberOfElements|wchar_t *src|SIZE_T count
+wmemmove|ushort *|wchar_t *s1|wchar_t *s2|SIZE_T n
+wmemmove_s|int|wchar_t *dest|SIZE_T numberOfElements|wchar_t *src|SIZE_T count
+wmempcpy|wchar_t *|wchar_t *Dst|wchar_t *Src|SIZE_T Size
+wmemset|wchar_t *|wchar_t *s|wchar_t c|SIZE_T n
+wprintf|int|wchar_t *format|...
+wprintf_s|int|wchar_t *Format
+write|int|int Filehandle|void *Buf|uint MaxCharCount
+wscanf|int|wchar_t *format|...
+wscanf_s|int|wchar_t *Format
+wstat|int|wchar_t *Filename|void *Stat
+wstat64|int|wchar_t *Filename|void *Stat
+wtoll|longlong|wchar_t *param1
+y0|double|double param1
+y1|double|double param1
+yn|double|int param1|double param2

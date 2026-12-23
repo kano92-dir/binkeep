@@ -1,4 +1,5 @@
 // Mach-O parser: 32/64-bit thin binaries and universal (fat) binaries.
+import { ModeMap } from '../arch32.js';
 import { hex } from './pe.js';
 
 const CPU = {
@@ -333,7 +334,7 @@ export function parseMachO(bytes) {
     overlay: null,
     hints,
     warnings,
-    disasm,
+    disasm: disasm?.arch === 'ARM' ? { ...disasm, modes: new ModeMap([], 't'), seeds: [], read: (va) => { const o = vaToOff(va); return o >= 0 && o + 4 <= bytes.length ? new DataView(bytes.buffer, bytes.byteOffset + o, 4).getUint32(0, true) : null; } } : disasm,
     vaToOff,
     offToVa,
     macho: { codeSig: sig, slices, base },

@@ -3,6 +3,7 @@
 // Linear sweep is a heuristic: data inside code can be misread, but for
 // compiler output it finds the vast majority of real references.
 import { classify } from './disasm.js';
+import { createTracker, findModes } from './arch32.js';
 
 export const REF = { call: 0, jump: 1, data: 2, api: 3 };
 export const REF_NAMES = ['call', 'jump', 'data', 'api'];
@@ -54,7 +55,11 @@ export async function analyzeCode({ model, bytes, engine, onProgress, signal, ma
 
   const adrp = new Map(); // arm64 register -> page
   let done = 0, insnCount = 0, bad = 0, lastYield = performance.now();
-  const step = fam === 'x86' ? 1 : 4;
+  const step = engine.step;
+  const wide = fam === 'arm32' || fam === 'mips'; // see arch32.js
+  if (engine.modes) findModes({ spec: model.disasm, model, bytes, engine });
+  const read = model.disasm?.read || (() => null);
+  const track = wide ? createTracker(fam, { model, spec: model.disasm, read, inCode, mapped }) : null;
 
   for (const r of regions) {
     let va = r.va;
@@ -73,6 +78,18 @@ export async function analyzeCode({ model, bytes, engine, onProgress, signal, ma
         insnCount++;
         const m = ins.mnemonic;
         const ops = ins.opStr;
+        if (wide) {
+          const r = track.step(ins), t = ins.target?.direct ? ins.target.va : r.call;
+          if (r.api) { addRef(apiRefs, r.api, ins.address, REF.api); if (r.thunk != null) { thunks.set(r.thunk, r.api); starts.add(r.thunk); } }
+          else if (r.data != null) addRef(xrefs, r.data, ins.address, REF.data);
+          if (t != null && inCode(t)) {
+            const call = (ins.look ?? ins.flow) === 'call';
+            if (call) { starts.add(t); callSites.push(ins.address, t); }
+            addRef(xrefs, t, ins.address, call ? REF.call : REF.jump);
+          }
+          if (ins.end || ins.flow === 'ret') track.clear(ins);
+          continue;
+        }
         const kind = classify(fam, m);
         if (fam === 'arm') {
           if (m === 'adrp') {
@@ -127,6 +144,8 @@ export async function analyzeCode({ model, bytes, engine, onProgress, signal, ma
           } else if (mapped(t)) addRef(xrefs, t, ins.address, REF.data);
           continue;
         }
+        // Position independent x86 code calls the next instruction only to learn its own address.
+        if (kind === 'call' && t === ins.address + ins.size) continue;
         if (kind === 'call' && inCode(t)) { starts.add(t); callSites.push(ins.address, t); addRef(xrefs, t, ins.address, REF.call); }
         else if (kind === 'jump' && inCode(t)) addRef(xrefs, t, ins.address, REF.jump);
         else if (!kind && mapped(t)) addRef(xrefs, t, ins.address, REF.data);

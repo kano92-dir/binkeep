@@ -59,6 +59,7 @@ export function listZip(bytes) {
 export const _aesTest = (key, block) => { const o = new Uint8Array(16); encryptBlock(expandKey(key), block, o); return o; };
 
 export async function readEntry(bytes, entry, password = '') {
+  if (entry.read) return entry.read(password); // from another kind of package, see pyinstaller.js
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const lo = entry.localOff;
   if (dv.getUint32(lo, true) !== 0x04034b50) throw new Error('Bad local header');

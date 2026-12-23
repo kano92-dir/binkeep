@@ -67,7 +67,7 @@ export function parseResources(bytes, model) {
         const rva = u32(de), size = u32(de + 4);
         const off = rvaToOff(rva);
         const [type, name, lang] = next;
-        items.push({ type, typeName: typeof type === 'number' ? RT[type] || `type ${type}` : String(type), name, lang: lang ?? 0, rva, size, off });
+        items.push({ type, typeName: typeof type === 'number' ? RT[type] || `type ${type}` : String(type), name, lang: typeof lang === 'number' ? lang : 0, rva, size, off });
       }
     }
   };

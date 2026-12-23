@@ -1,0 +1,1853 @@
+_Exit|void|int param1
+_Fork|int
+__CPU_AND_S|void|SIZE_T size|void *dest|void *src1|void *src2
+__CPU_OR_S|void|SIZE_T size|void *dest|void *src1|void *src2
+__CPU_XOR_S|void|SIZE_T size|void *dest|void *src1|void *src2
+__DOUBLE_BITS|ulonglong|double f
+__FLOAT_BITS|uint|float f
+__acos|double|double x
+__acosf|float|float x
+__acosh|double|double x
+__acoshf|float|float x
+__acospi|double|double x
+__acospif|float|float x
+__asin|double|double x
+__asinf|float|float x
+__asinh|double|double x
+__asinhf|float|float x
+__asinpi|double|double x
+__asinpif|float|float x
+__asprintf|int|char **ptr|char *fmt|...
+__assert|void|char *assertion|char *file|int line
+__assert_fail|void|char *param1|char *param2|int param3|char *param4
+__assert_perror_fail|void|int errnum|char *file|uint line|char *function
+__assert_single_arg|bool|bool param1
+__atan|double|double x
+__atan2|double|double y|double x
+__atan2f|float|float y|float x
+__atan2pi|double|double y|double x
+__atan2pif|float|float y|float x
+__atanf|float|float x
+__atanh|double|double x
+__atanhf|float|float x
+__atanpi|double|double x
+__atanpif|float|float x
+__b64_ntop|int|byte *param1|SIZE_T param2|char *param3|SIZE_T param4
+__b64_pton|int|char *param1|byte *param2|SIZE_T param3
+__bswap16|ushort|ushort x
+__bswap32|uint|uint x
+__bswap64|ulonglong|ulonglong x
+__cbrt|double|double x
+__cbrtf|float|float x
+__cmsg_nxthdr|void *|void *mhdr|void *cmsg
+__compoundn|double|double x|longlong y
+__compoundnf|float|float x|longlong y
+__cos|double|double x
+__cosf|float|float x
+__cosh|double|double x
+__coshf|float|float x
+__cospi|double|double param1
+__cospif|float|float param1
+__ctype_b_loc|ushort **
+__ctype_get_mb_cur_max|SIZE_T
+__ctype_tolower_loc|void **
+__ctype_toupper_loc|void **
+__dcgettext|char *|char *domainname|char *msgid|int category
+__dgettext|char *|char *domainname|char *msgid
+__dn_comp|int|char *param1|byte *param2|int param3|byte **param4|byte **param5
+__dn_count_labels|int|char *param1
+__dn_expand|int|byte *param1|byte *param2|byte *param3|char *param4|int param5
+__dn_skipname|int|byte *param1|byte *param2
+__drem|double|double x|double y
+__dremf|float|float x|float y
+__erf|double|double param1
+__erfc|double|double param1
+__erfcf|float|float param1
+__erff|float|float param1
+__errno_location|int *
+__exp|double|double x
+__exp10|double|double param1
+__exp10f|float|float param1
+__exp10m1|double|double x
+__exp10m1f|float|float x
+__exp2|double|double x
+__exp2f|float|float x
+__exp2m1|double|double x
+__exp2m1f|float|float x
+__expf|float|float x
+__expm1|double|double x
+__expm1f|float|float x
+__fbufsize|SIZE_T|void *param1
+__fdim|double|double x|double y
+__fdimf|float|float x|float y
+__finite|int|double param1
+__finitef|int|float param1
+__flbf|int|void *param1
+__fma|double|double x|double y|double z
+__fmaf|float|float x|float y|float z
+__fmod|double|double x|double y
+__fmodf|float|float x|float y
+__fp_nquery|void|byte *param1|int param2|void *param3
+__fp_query|void|byte *param1|void *param2
+__fpclassify|int|double param1
+__fpclassifyf|int|float param1
+__fpending|SIZE_T|void *param1
+__fpurge|int|void *param1
+__freadable|int|void *param1
+__freadahead|SIZE_T|void *param1
+__freading|int|void *param1
+__freadptr|char *|void *param1|SIZE_T *param2
+__freadptrinc|void|void *param1|SIZE_T param2
+__frexp|double|double x|int *exponent
+__frexpf|float|float x|int *exponent
+__fromfp|double|double x|int round|uint width
+__fromfpf|float|float x|int round|uint width
+__fromfpx|double|double x|int round|uint width
+__fromfpxf|float|float x|int round|uint width
+__fseterr|void|void *param1
+__fsetlocking|int|void *param1|int param2
+__fwritable|int|void *param1
+__fwriting|int|void *param1
+__gamma|double|double param1
+__gammaf|float|float param1
+__getpagesize|int
+__getpayload|double|double *x
+__getpayloadf|float|float *x
+__h_errno_location|int *
+__hostalias|char *|char *param1
+__hypot|double|double x|double y
+__hypotf|float|float x|float y
+__ilogb|int|double x
+__ilogbf|int|float x
+__iseqsig|int|double x|double y
+__iseqsigf|int|float x|float y
+__isinf|int|double value
+__isinff|int|float value
+__isnan|int|double value
+__isnanf|int|float value
+__issignaling|int|double value
+__issignalingf|int|float value
+__isspace|int|int c
+__j0|double|double param1
+__j0f|float|float param1
+__j1|double|double param1
+__j1f|float|float param1
+__jn|double|int param1|double param2
+__jnf|float|int param1|float param2
+__ldexp|double|double x|int exponent
+__ldexpf|float|float x|int exponent
+__lgamma|double|double param1
+__lgamma_r|double|double param1|int *signgamp
+__lgammaf|float|float param1
+__lgammaf_r|float|float param1|int *signgamp
+__libc_current_sigrtmax|int
+__libc_current_sigrtmin|int
+__llogb|LONGWORD|double x
+__llogbf|LONGWORD|float x
+__llrint|longlong|double x
+__llrintf|longlong|float x
+__llround|longlong|double x
+__llroundf|longlong|float x
+__loc_aton|int|char *ascii|byte *binary
+__loc_ntoa|char *|byte *binary|char *ascii
+__log|double|double x
+__log10|double|double x
+__log10f|float|float x
+__log10p1|double|double x
+__log10p1f|float|float x
+__log1p|double|double x
+__log1pf|float|float x
+__log2|double|double x
+__log2f|float|float x
+__log2p1|double|double x
+__log2p1f|float|float x
+__logb|double|double x
+__logbf|float|float x
+__logf|float|float x
+__logp1|double|double x
+__logp1f|float|float x
+__lrint|LONGWORD|double x
+__lrintf|LONGWORD|float x
+__lround|LONGWORD|double x
+__lroundf|LONGWORD|float x
+__mbrlen|SIZE_T|char *s|SIZE_T n|void *ps
+__memcmpeq|int|void *s1|void *s2|SIZE_T n
+__mempcpy|void *|void *dest|void *src|SIZE_T n
+__modf|double|double x|double *iptr
+__modff|float|float x|float *iptr
+__nan|double|char *tagb
+__nanf|float|char *tagb
+__nearbyint|double|double x
+__nearbyintf|float|float x
+__nextafter|double|double x|double y
+__nextafterf|float|float x|float y
+__nextdown|double|double x
+__nextdownf|float|float x
+__nextup|double|double x
+__nextupf|float|float x
+__overflow|int|void *param1|int param2
+__p_cdname|byte *|byte *param1|byte *param2|void *param3
+__p_cdnname|byte *|byte *param1|byte *param2|int param3|void *param4
+__p_class|char *|int param1
+__p_fqname|byte *|byte *param1|byte *param2|void *param3
+__p_fqnname|byte *|byte *cp|byte *msg|int param3|char *param4|int param5
+__p_option|char *|ULONGWORD option
+__p_query|void|byte *param1
+__p_rcode|char *|int param1
+__p_time|char *|uint param1
+__p_type|char *|int param1
+__pow|double|double x|double y
+__powf|float|float x|float y
+__pown|double|double x|longlong y
+__pownf|float|float x|longlong y
+__powr|double|double x|double y
+__powrf|float|float x|float y
+__pthread_register_cancel|void|void *buf
+__pthread_register_cancel_defer|void|void *buf
+__pthread_unregister_cancel|void|void *buf
+__pthread_unregister_cancel_restore|void|void *buf
+__pthread_unwind_next|void|void *buf
+__putlong|void|uint param1|byte *param2
+__putshort|void|ushort param1|byte *param2
+__remainder|double|double x|double y
+__remainderf|float|float x|float y
+__remquo|double|double x|double y|int *quo
+__remquof|float|float x|float y|int *quo
+__res_close|void
+__res_init|int
+__res_isourserver|int|void *param1
+__res_nameinquery|int|char *param1|int param2|int param3|byte *param4|byte *param5
+__res_queriesmatch|int|byte *param1|byte *param2|byte *param3|byte *param4
+__res_query|int|char *param1|int param2|int param3|byte *param4|int param5
+__res_querydomain|int|char *param1|char *param2|int param3|int param4|byte *param5|int param6
+__res_randomid|uint
+__res_search|int|char *param1|int param2|int param3|byte *param4|int param5
+__res_state|void *
+__rint|double|double x
+__rintf|float|float x
+__rootn|double|double x|longlong y
+__rootnf|float|float x|longlong y
+__rsqrt|double|double x
+__rsqrtf|float|float x
+__scalb|double|double x|double n
+__scalbf|float|float x|float n
+__scalbln|double|double x|LONGWORD n
+__scalblnf|float|float x|LONGWORD n
+__scalbn|double|double x|int n
+__scalbnf|float|float x|int n
+__sched_cpualloc|void *|SIZE_T count
+__sched_cpucount|int|SIZE_T param1|void *param2
+__sched_cpufree|void|void *set
+__signbit|int|double param1
+__signbitf|int|float param1
+__significand|double|double x
+__significandf|float|float x
+__sigsetjmp|int|void *env|int savemask
+__sin|double|double x
+__sincos|void|double x|double *sinx|double *cosx
+__sincosf|void|float x|float *sinx|float *cosx
+__sinf|float|float x
+__sinh|double|double x
+__sinhf|float|float x
+__sinpi|double|double param1
+__sinpif|float|float param1
+__sqrt|double|double x
+__sqrtf|float|float x
+__stpcpy|char *|char *dest|char *src
+__stpncpy|char *|char *dest|char *src|SIZE_T n
+__strtok_r|char *|char *s|char *delim|char **save_ptr
+__sym_ntop|char *|void *param1|int param2|int *param3
+__sym_ntos|char *|void *param1|int param2|int *param3
+__sym_ston|int|void *param1|char *param2|int *param3
+__tan|double|double x
+__tanf|float|float x
+__tanh|double|double x
+__tanhf|float|float x
+__tanpi|double|double param1
+__tanpif|float|float param1
+__tgamma|double|double param1
+__tgammaf|float|float param1
+__uflow|int|void *param1
+__ufromfp|double|double x|int round|uint width
+__ufromfpf|float|float x|int round|uint width
+__ufromfpx|double|double x|int round|uint width
+__ufromfpxf|float|float x|int round|uint width
+__xpg_basename|char *|char *path
+__y0|double|double param1
+__y0f|float|float param1
+__y1|double|double param1
+__y1f|float|float param1
+__yn|double|int param1|double param2
+__ynf|float|int param1|float param2
+_dl_find_object|int|void *address|void *result
+_dl_mcount_wrapper_check|void|void *selfpc
+_exit|void|int param1
+_flushlbf|void
+_longjmp|void|void *param1|int param2
+_pthread_cleanup_pop|void|void *param1|int param2
+_pthread_cleanup_push|void|void *param1|void *param2|void *param3
+_setjmp|int|void *param1
+_tolower|int|int param1
+_toupper|int|int param1
+a64l|LONGWORD|char *param1
+abort|void
+abs|int|int param1
+accept|int|int param1|void *param2|uint *param3
+accept4|int|int param1|void *param2|uint *param3|int param4
+access|int|char *param1|int param2
+acct|int|char *param1
+acos|double|double param1
+acosf|float|float param1
+acosh|double|double param1
+acoshf|float|float param1
+acospi|double|double x
+acospif|float|float x
+addmntent|int|void *param1|void *param2
+adjtime|int|void *param1|void *param2
+adjtimex|int|void *param1
+aio_cancel|int|int param1|void *param2
+aio_cancel64|int|int fildes|void *aiocbp
+aio_error|int|void *param1
+aio_error64|int|void *aiocbp
+aio_fsync|int|int param1|void *param2
+aio_fsync64|int|int operation|void *aiocbp
+aio_init|void|void *init
+aio_read|int|void *param1
+aio_read64|int|void *aiocbp
+aio_return|INT_PTR|void *param1
+aio_suspend|int|void **param1|int param2|void *param3
+aio_suspend64|int|void **list|int nent|void *timeout
+aio_write|int|void *param1
+aio_write64|int|void *aiocbp
+alarm|uint|uint param1
+aligned_alloc|void *|SIZE_T param1|SIZE_T param2
+alloca|void *|SIZE_T param1
+alphasort|int|void **param1|void **param2
+alphasort64|int|void **e1|void **e2
+asctime|char *|void *param1
+asctime_r|char *|void *param1|char *param2
+asin|double|double param1
+asinf|float|float param1
+asinh|double|double param1
+asinhf|float|float param1
+asinpi|double|double x
+asinpif|float|float x
+asprintf|int|char **param1|char *param2|...
+at_quick_exit|int|void *param1
+atan|double|double param1
+atan2|double|double param1|double param2
+atan2f|float|float param1|float param2
+atan2pi|double|double y|double x
+atan2pif|float|float y|float x
+atanf|float|float param1
+atanh|double|double param1
+atanhf|float|float param1
+atanpi|double|double x
+atanpif|float|float x
+atexit|int|void *param1
+atof|double|char *param1
+atoi|int|char *param1
+atol|LONGWORD|char *param1
+atoll|longlong|char *param1
+basename|char *|char *param1
+bcmp|int|void *param1|void *param2|SIZE_T param3
+bcopy|void|void *param1|void *param2|SIZE_T param3
+bind|int|int param1|void *param2|uint param3
+bind_textdomain_codeset|char *|char *param1|char *param2
+bindresvport|int|int sockfd|void *sock_in
+bindresvport6|int|int sockfd|void *sock_in
+bindtextdomain|char *|char *param1|char *param2
+brk|int|void *param1
+bsd_signal|void|int param1|void *param2
+bsearch|void *|void *param1|void *param2|SIZE_T param3|SIZE_T param4|void *param5
+btowc|WINT|int param1
+bzero|void|void *param1|SIZE_T param2
+call_once|void|void *param1|void *param2
+calloc|void *|SIZE_T param1|SIZE_T param2
+canonicalize|int|double *cx|double *x
+canonicalize_file_name|char *|char *name
+canonicalizef|int|float *cx|float *x
+canonicalizef128|int|void *cx|void *x
+canonicalizef32|int|void *cx|void *x
+canonicalizef32x|int|void *cx|void *x
+canonicalizef64|int|void *cx|void *x
+canonicalizef64x|int|void *cx|void *x
+canonicalizel|int|void *cx|void *x
+cbrt|double|double param1
+cbrtf|float|float param1
+ceil|double|double param1
+ceilf|float|float param1
+cfmakeraw|void|void *param1
+chdir|int|char *param1
+chmod|int|char *param1|uint param2
+chown|int|char *param1|uint param2|uint param3
+chroot|int|char *param1
+clearenv|int
+clearerr|void|void *param1
+clearerr_unlocked|void|void *param1
+clock_adjtime|int|int param1|void *param2
+clock_getcpuclockid|int|int param1|int *param2
+clock_getres|int|int param1|void *param2
+clock_gettime|int|int param1|void *param2
+clock_nanosleep|int|int param1|int param2|void *param3|void *param4
+clock_settime|int|int param1|void *param2
+clone|int|void *param1|void *param2|int param3|void *param4|...
+close|int|int param1
+closedir|int|void *param1
+closefrom|void|int lowfd
+closelog|void
+cnd_broadcast|int|void *param1
+cnd_destroy|void|void *param1
+cnd_init|int|void *param1
+cnd_signal|int|void *param1
+cnd_timedwait|int|void *param1|void *param2|void *param3
+cnd_wait|int|void *param1|void *param2
+compoundn|double|double x|longlong y
+compoundnf|float|float x|longlong y
+confstr|SIZE_T|int param1|char *param2|SIZE_T param3
+connect|int|int param1|void *param2|uint param3
+copy_file_range|INT_PTR|int param1|longlong *param2|int param3|longlong *param4|SIZE_T param5|uint param6
+copysign|double|double param1|double param2
+copysignf|float|float param1|float param2
+cos|double|double param1
+cosf|float|float param1
+cosh|double|double param1
+coshf|float|float param1
+cospi|double|double x
+cospif|float|float x
+creat|int|char *param1|uint param2
+creat64|int|char *file|uint mode
+crypt|char *|char *param1|char *param2
+crypt_r|char *|char *param1|char *param2|void *param3
+ctermid|char *|char *param1
+ctime|char *|LONGWORD *param1
+ctime_r|char *|LONGWORD *param1|char *param2
+cuserid|char *|char *param1
+daemon|int|int param1|int param2
+dcgettext|char *|char *param1|char *param2|int param3
+dcngettext|char *|char *param1|char *param2|char *param3|ULONGWORD param4|int param5
+dgettext|char *|char *param1|char *param2
+difftime|double|LONGWORD param1|LONGWORD param2
+dirfd|int|void *param1
+dirname|char *|char *param1
+dl_iterate_phdr|int|void *param1|void *param2
+dladdr|int|void *param1|void *param2
+dladdr1|int|void *address|void *info|void **extra_info|int flags
+dlclose|int|void *param1
+dlerror|char *
+dlinfo|int|void *param1|int param2|void *param3
+dlopen|void *|char *param1|int param2
+dlsym|void *|void *param1|char *param2
+dlvsym|void *|void *handle|char *name|char *version
+dn_comp|int|char *param1|byte *param2|int param3|byte **param4|byte **param5
+dn_expand|int|byte *param1|byte *param2|byte *param3|char *param4|int param5
+dn_skipname|int|byte *param1|byte *param2
+dngettext|char *|char *param1|char *param2|char *param3|ULONGWORD param4
+dprintf|int|int param1|char *param2|...
+drand48|double
+drand48_r|int|void *buffer|double *result
+drem|double|double param1|double param2
+dremf|float|float param1|float param2
+dup|int|int param1
+dup2|int|int param1|int param2
+dup3|int|int param1|int param2|int param3
+dysize|int|int year
+eaccess|int|char *param1|int param2
+ecvt|char *|double param1|int param2|int *param3|int *param4
+ecvt_r|int|double value|int ndigit|int *decpt|int *sign|char *buf|SIZE_T len
+encrypt|void|char *param1|int param2
+endgrent|void
+endhostent|void
+endmntent|int|void *param1
+endnetent|void
+endnetgrent|void
+endprotoent|void
+endpwent|void
+endrpcent|void
+endservent|void
+endspent|void
+endusershell|void
+endutent|void
+endutxent|void
+epoll_create|int|int param1
+epoll_create1|int|int param1
+epoll_ctl|int|int param1|int param2|int param3|void *param4
+epoll_pwait|int|int param1|void *param2|int param3|int param4|void *param5
+epoll_pwait2|int|int epfd|void *events|int maxevents|void *timeout|void *ss
+epoll_wait|int|int param1|void *param2|int param3|int param4
+erand48|double|ushort *param1
+erand48_r|int|ushort *xsubi|void *buffer|double *result
+erf|double|double param1
+erfc|double|double param1
+erfcf|float|float param1
+erff|float|float param1
+err|void|int param1|char *param2|...
+errx|void|int param1|char *param2|...
+euidaccess|int|char *param1|int param2
+eventfd|int|uint param1|int param2
+eventfd_read|int|int param1|void *param2
+execl|int|char *param1|char *param2|...
+execle|int|char *param1|char *param2|...
+execlp|int|char *param1|char *param2|...
+execv|int|char *param1|char **param2
+execve|int|char *param1|char **param2|char **param3
+execveat|int|int fd|char *path|char **argv|char **envp|int flags
+execvp|int|char *param1|char **param2
+execvpe|int|char *param1|char **param2|char **param3
+exit|void|int param1
+exp|double|double param1
+exp10|double|double param1
+exp10f|float|float param1
+exp10m1|double|double x
+exp10m1f|float|float x
+exp2|double|double param1
+exp2f|float|float param1
+exp2m1|double|double x
+exp2m1f|float|float x
+expf|float|float param1
+explicit_bzero|void|void *param1|SIZE_T param2
+expm1|double|double param1
+expm1f|float|float param1
+fabs|double|double param1
+fabsf|float|float param1
+faccessat|int|int param1|char *param2|int param3|int param4
+fadd|float|double x|double y
+fallocate|int|int param1|int param2|longlong param3|longlong param4
+fanotify_init|int|uint param1|uint param2
+fanotify_mark|int|int param1|uint param2|ulonglong param3|int param4|char *param5
+fchdir|int|int param1
+fchmod|int|int param1|uint param2
+fchmodat|int|int param1|char *param2|uint param3|int param4
+fchown|int|int param1|uint param2|uint param3
+fchownat|int|int param1|char *param2|uint param3|uint param4|int param5
+fclose|int|void *param1
+fcloseall|int
+fcntl|int|int param1|int param2|...
+fcntl64|int|int fd|int cmd|...
+fcvt|char *|double param1|int param2|int *param3|int *param4
+fcvt_r|int|double value|int ndigit|int *decpt|int *sign|char *buf|SIZE_T len
+fdatasync|int|int param1
+fdim|double|double param1|double param2
+fdimf|float|float param1|float param2
+fdiv|float|double x|double y
+fdopen|void *|int param1|char *param2
+fdopendir|void *|int param1
+feclearexcept|int|int param1
+fedisableexcept|int|int excepts
+feenableexcept|int|int excepts
+fegetenv|int|void *param1
+fegetexcept|int
+fegetexceptflag|int|void *param1|int param2
+fegetmode|int|void *modep
+fegetround|int
+feholdexcept|int|void *param1
+feof|int|void *param1
+feof_unlocked|int|void *param1
+feraiseexcept|int|int param1
+ferror|int|void *param1
+ferror_unlocked|int|void *param1
+fesetenv|int|void *param1
+fesetexcept|int|int excepts
+fesetexceptflag|int|void *param1|int param2
+fesetmode|int|void *modep
+fesetround|int|int param1
+fetestexcept|int|int param1
+fetestexceptflag|int|void *flagp|int excepts
+feupdateenv|int|void *param1
+fexecve|int|int param1|char **param2|char **param3
+fflush|int|void *param1
+fflush_unlocked|int|void *param1
+ffma|float|double x|double y|double z
+ffs|int|int param1
+ffsl|int|LONGWORD param1
+ffsll|int|longlong param1
+fgetc|int|void *param1
+fgetc_unlocked|int|void *param1
+fgetgrent|void *|void *param1
+fgetgrent_r|int|void *stream|void *resultbuf|char *buffer|SIZE_T buflen|void **result
+fgetln|char *|void *param1|SIZE_T *param2
+fgetpos|int|void *param1|void *param2
+fgetpos64|int|void *stream|void *pos
+fgetpwent|void *|void *param1
+fgetpwent_r|int|void *stream|void *resultbuf|char *buffer|SIZE_T buflen|void **result
+fgets|char *|char *param1|int param2|void *param3
+fgets_unlocked|char *|char *param1|int param2|void *param3
+fgetspent|void *|void *param1
+fgetspent_r|int|void *stream|void *result_buf|char *buffer|SIZE_T buflen|void **result
+fgetwc|WINT|void *param1
+fgetwc_unlocked|WINT|void *param1
+fgetws|wchar_t *|wchar_t *param1|int param2|void *param3
+fgetws_unlocked|wchar_t *|wchar_t *param1|int param2|void *param3
+fgetxattr|INT_PTR|int param1|char *param2|void *param3|SIZE_T param4
+fileno|int|void *param1
+fileno_unlocked|int|void *param1
+finite|int|double param1
+finitef|int|float param1
+flistxattr|INT_PTR|int param1|char *param2|SIZE_T param3
+flock|int|int param1|int param2
+flockfile|void|void *param1
+floor|double|double param1
+floorf|float|float param1
+fma|double|double param1|double param2|double param3
+fmaf|float|float param1|float param2|float param3
+fmax|double|double param1|double param2
+fmaxf|float|float param1|float param2
+fmaximum|double|double x|double y
+fmaximum_mag|double|double x|double y
+fmaximum_mag_num|double|double x|double y
+fmaximum_mag_numf|float|float x|float y
+fmaximum_magf|float|float x|float y
+fmaximum_num|double|double param1|double param2
+fmaximum_numf|float|float param1|float param2
+fmaximumf|float|float x|float y
+fmaxmag|double|double x|double y
+fmaxmagf|float|float x|float y
+fmemopen|void *|void *param1|SIZE_T param2|char *param3
+fmin|double|double param1|double param2
+fminf|float|float param1|float param2
+fminimum|double|double x|double y
+fminimum_mag|double|double x|double y
+fminimum_mag_num|double|double x|double y
+fminimum_mag_numf|float|float x|float y
+fminimum_magf|float|float x|float y
+fminimum_num|double|double param1|double param2
+fminimum_numf|float|float param1|float param2
+fminimumf|float|float x|float y
+fminmag|double|double x|double y
+fminmagf|float|float x|float y
+fmod|double|double param1|double param2
+fmodf|float|float param1|float param2
+fmul|float|double x|double y
+fnmatch|int|char *param1|char *param2|int param3
+fopen|void *|char *param1|char *param2
+fopen64|void *|char *filename|char *modes
+fork|int
+forkpty|int|int *param1|char *param2|void *param3|void *param4
+fpathconf|LONGWORD|int param1|int param2
+fprintf|int|void *param1|char *param2|...
+fputc|int|int param1|void *param2
+fputc_unlocked|int|int param1|void *param2
+fputs|int|char *param1|void *param2
+fputs_unlocked|int|char *param1|void *param2
+fputwc|WINT|wchar_t param1|void *param2
+fputwc_unlocked|WINT|wchar_t param1|void *param2
+fputws|int|wchar_t *param1|void *param2
+fputws_unlocked|int|wchar_t *param1|void *param2
+fread_unlocked|SIZE_T|void *param1|SIZE_T param2|SIZE_T param3|void *param4
+free|void|void *param1
+free_aligned_sized|void|void *ptr|SIZE_T alignment|SIZE_T size
+free_sized|void|void *ptr|SIZE_T size
+freeaddrinfo|void|void *param1
+freeifaddrs|void|void *param1
+fremovexattr|int|int param1|char *param2
+freopen|void *|char *param1|char *param2|void *param3
+freopen64|void *|char *filename|char *modes|void *stream
+frexp|double|double param1|int *param2
+frexpf|float|float param1|int *param2
+fromfp|double|double x|int round|uint width
+fromfpf|float|float x|int round|uint width
+fromfpx|double|double x|int round|uint width
+fromfpxf|float|float x|int round|uint width
+fscanf|int|void *param1|char *param2|...
+fseek|int|void *param1|LONGWORD param2|int param3
+fseeko|int|void *param1|longlong param2|int param3
+fsetpos|int|void *param1|void *param2
+fsetpos64|int|void *stream|void *pos
+fsetxattr|int|int param1|char *param2|void *param3|SIZE_T param4|int param5
+fsqrt|float|double x
+fstat|int|int param1|void *param2
+fstat64|int|int fd|void *buf
+fstatat|int|int param1|char *param2|void *param3|int param4
+fstatat64|int|int fd|char *file|void *buf|int flag
+fstatfs|int|int param1|void *param2
+fstatfs64|int|int fildes|void *buf
+fstatvfs|int|int param1|void *param2
+fstatvfs64|int|int fildes|void *buf
+fsub|float|double x|double y
+fsync|int|int param1
+ftell|LONGWORD|void *param1
+ftello|longlong|void *param1
+ftok|int|char *param1|int param2
+ftruncate|int|int param1|longlong param2
+ftrylockfile|int|void *param1
+ftw|int|char *param1|void *param2|int param3
+funlockfile|void|void *param1
+futimens|int|int param1|void *param2
+futimes|int|int param1|void *param2
+futimesat|int|int param1|char *param2|void *param3
+fwide|int|void *param1|int param2
+fwprintf|int|void *param1|wchar_t *param2|...
+fwrite_unlocked|SIZE_T|void *param1|SIZE_T param2|SIZE_T param3|void *param4
+fwscanf|int|void *param1|wchar_t *param2|...
+gai_cancel|int|void *gaicbp
+gai_error|int|void *req
+gai_strerror|char *|int param1
+gai_suspend|int|void **list|int ent|void *timeout
+gamma|double|double param1
+gammaf|float|float param1
+gcvt|char *|double param1|int param2|char *param3
+get_avphys_pages|LONGWORD
+get_current_dir_name|char *
+get_nprocs|int
+get_nprocs_conf|int
+get_phys_pages|LONGWORD
+getaddrinfo|int|char *param1|char *param2|void *param3|void **param4
+getaddrinfo_a|int|int mode|void **list|int ent|void *sig
+getauxval|ULONGWORD|ULONGWORD param1
+getc|int|void *param1
+getc_unlocked|int|void *param1
+getchar|int
+getchar_unlocked|int
+getcontext|int|void *param1
+getcpu|int|uint *param1|uint *param2
+getcwd|char *|char *param1|SIZE_T param2
+getdate|void *|char *param1
+getdate_r|int|char *string|void *resbufp
+getdelim|INT_PTR|char **param1|SIZE_T *param2|int param3|void *param4
+getdents|int|int param1|void *param2|SIZE_T param3
+getdomainname|int|char *param1|SIZE_T param2
+getdtablesize|int
+getegid|uint
+getentropy|int|void *param1|SIZE_T param2
+getenv|char *|char *param1
+geteuid|uint
+getgid|uint
+getgrent|void *
+getgrent_r|int|void *resultbuf|char *buffer|SIZE_T buflen|void **result
+getgrgid|void *|uint param1
+getgrgid_r|int|uint param1|void *param2|char *param3|SIZE_T param4|void **param5
+getgrnam|void *|char *param1
+getgrnam_r|int|char *param1|void *param2|char *param3|SIZE_T param4|void **param5
+getgrouplist|int|char *param1|uint param2|uint *param3|int *param4
+getgroups|int|int param1|uint *param2
+gethostbyaddr|void *|void *param1|uint param2|int param3
+gethostbyaddr_r|int|void *param1|uint param2|int param3|void *param4|char *param5|SIZE_T param6|void **param7|int *param8
+gethostbyname|void *|char *param1
+gethostbyname2|void *|char *param1|int param2
+gethostbyname2_r|int|char *param1|int param2|void *param3|char *param4|SIZE_T param5|void **param6|int *param7
+gethostbyname_r|int|char *param1|void *param2|char *param3|SIZE_T param4|void **param5|int *param6
+gethostent|void *
+gethostent_r|int|void *result_buf|char *buf|SIZE_T buflen|void **result|int *h_errnop
+gethostid|LONGWORD
+gethostname|int|char *param1|SIZE_T param2
+getifaddrs|int|void **param1
+getitimer|int|int param1|void *param2
+getline|INT_PTR|char **param1|SIZE_T *param2|void *param3
+getloadavg|int|double *param1|int param2
+getlogin|char *
+getlogin_r|int|char *param1|SIZE_T param2
+getmntent|void *|void *param1
+getmntent_r|void *|void *param1|void *param2|char *param3|int param4
+getnameinfo|int|void *param1|uint param2|char *param3|uint param4|char *param5|uint param6|int param7
+getnetbyaddr|void *|uint param1|int param2
+getnetbyaddr_r|int|uint net|int type|void *result_buf|char *buf|SIZE_T buflen|void **result|int *h_errnop
+getnetbyname|void *|char *param1
+getnetbyname_r|int|char *name|void *result_buf|char *buf|SIZE_T buflen|void **result|int *h_errnop
+getnetent|void *
+getnetent_r|int|void *result_buf|char *buf|SIZE_T buflen|void **result|int *h_errnop
+getnetgrent|int|char **hostp|char **userp|char **domainp
+getnetgrent_r|int|char **hostp|char **userp|char **domainp|char *buffer|SIZE_T buflen
+getopt|int|int param1|char **param2|char *param3
+getopt_long|int|int param1|char **param2|char *param3|void *param4|int *param5
+getopt_long_only|int|int param1|char **param2|char *param3|void *param4|int *param5
+getpagesize|int
+getpass|char *|char *param1
+getpayload|double|double *x
+getpayloadf|float|float *x
+getpeername|int|int param1|void *param2|uint *param3
+getpgid|int|int param1
+getpgrp|int
+getpid|int
+getppid|int
+getpriority|int|int param1|uint param2
+getprotobyname|void *|char *param1
+getprotobyname_r|int|char *name|void *result_buf|char *buf|SIZE_T buflen|void **result
+getprotobynumber|void *|int param1
+getprotobynumber_r|int|int proto|void *result_buf|char *buf|SIZE_T buflen|void **result
+getprotoent|void *
+getprotoent_r|int|void *result_buf|char *buf|SIZE_T buflen|void **result
+getpt|int
+getpwent|void *
+getpwent_r|int|void *resultbuf|char *buffer|SIZE_T buflen|void **result
+getpwnam|void *|char *param1
+getpwnam_r|int|char *param1|void *param2|char *param3|SIZE_T param4|void **param5
+getpwuid|void *|uint param1
+getpwuid_r|int|uint param1|void *param2|char *param3|SIZE_T param4|void **param5
+getrandom|INT_PTR|void *param1|SIZE_T param2|uint param3
+getresgid|int|uint *param1|uint *param2|uint *param3
+getresuid|int|uint *param1|uint *param2|uint *param3
+getrlimit|int|int param1|void *param2
+getrpcbyname|void *|char *name
+getrpcbyname_r|int|char *name|void *result_buf|char *buffer|SIZE_T buflen|void **result
+getrpcbynumber|void *|int number
+getrpcbynumber_r|int|int number|void *result_buf|char *buffer|SIZE_T buflen|void **result
+getrpcent|void *
+getrpcent_r|int|void *result_buf|char *buffer|SIZE_T buflen|void **result
+getrusage|int|int param1|void *param2
+getservbyname|void *|char *param1|char *param2
+getservbyname_r|int|char *param1|char *param2|void *param3|char *param4|SIZE_T param5|void **param6
+getservbyport|void *|int param1|char *param2
+getservbyport_r|int|int param1|char *param2|void *param3|char *param4|SIZE_T param5|void **param6
+getservent|void *
+getservent_r|int|void *result_buf|char *buf|SIZE_T buflen|void **result
+getsid|int|int param1
+getsockname|int|int param1|void *param2|uint *param3
+getsockopt|int|int param1|int param2|int param3|void *param4|uint *param5
+getsourcefilter|int|int s|uint interface_addr|void *group|uint grouplen|uint *fmode|uint *numsrc|void *slist
+getspent|void *
+getspent_r|int|void *result_buf|char *buffer|SIZE_T buflen|void **result
+getspnam|void *|char *param1
+getspnam_r|int|char *param1|void *param2|char *param3|SIZE_T param4|void **param5
+getsubopt|int|char **param1|char **param2|char **param3
+gettext|char *|char *param1
+gettid|int
+gettimeofday|int|void *param1|void *param2
+getuid|uint
+getusershell|char *
+getutent|void *
+getutent_r|int|void *buffer|void **result
+getutid|void *|void *param1
+getutid_r|int|void *id|void *buffer|void **result
+getutline|void *|void *param1
+getutline_r|int|void *line|void *buffer|void **result
+getutmp|void|void *utmpx|void *utmp
+getutmpx|void|void *utmp|void *utmpx
+getutxent|void *
+getutxid|void *|void *param1
+getutxline|void *|void *param1
+getw|int|void *param1
+getwc|WINT|void *param1
+getwc_unlocked|WINT|void *param1
+getwchar|WINT
+getwchar_unlocked|WINT
+getwd|char *|char *buf
+getxattr|INT_PTR|char *param1|char *param2|void *param3|SIZE_T param4
+glob|int|char *param1|int param2|void *param3|void *param4
+glob64|int|char *pattern|int flags|void *errfunc|void *pglob
+glob_pattern_p|int|char *pattern|int quote
+globfree|void|void *param1
+globfree64|void|void *pglob
+gmtime|void *|LONGWORD *param1
+gmtime_r|void *|LONGWORD *param1|void *param2
+grantpt|int|int param1
+gsignal|int|int sig
+hasmntopt|char *|void *param1|char *param2
+hcreate|int|SIZE_T param1
+hcreate_r|int|SIZE_T param1|void *param2
+hdestroy|void
+hdestroy_r|void|void *param1
+herror|void|char *param1
+hstrerror|char *|int param1
+htonl|uint|uint param1
+htons|ushort|ushort param1
+hypot|double|double param1|double param2
+hypotf|float|float param1|float param2
+if_freenameindex|void|void *param1
+if_indextoname|char *|uint param1|char *param2
+if_nameindex|void *
+if_nametoindex|uint|char *param1
+ilogb|int|double param1
+ilogbf|int|float param1
+index|char *|char *param1|int param2
+inet6_opt_append|int|void *extbuf|uint extlen|int offset|byte type|uint len|byte align|void **databufp
+inet6_opt_find|int|void *extbuf|uint extlen|int offset|byte type|uint *lenp|void **databufp
+inet6_opt_finish|int|void *extbuf|uint extlen|int offset
+inet6_opt_get_val|int|void *databuf|int offset|void *val|uint vallen
+inet6_opt_init|int|void *extbuf|uint extlen
+inet6_opt_next|int|void *extbuf|uint extlen|int offset|byte *typep|uint *lenp|void **databufp
+inet6_opt_set_val|int|void *databuf|int offset|void *val|uint vallen
+inet6_option_alloc|byte *|void *cmsg|int datalen|int multx|int plusy
+inet6_option_append|int|void *cmsg|byte *typep|int multx|int plusy
+inet6_option_find|int|void *cmsg|byte **tptrp|int type
+inet6_option_init|int|void *bp|void **cmsgp|int type
+inet6_option_next|int|void *cmsg|byte **tptrp
+inet6_option_space|int|int nbytes
+inet6_rth_add|int|void *bp|void *addr
+inet6_rth_getaddr|void *|void *bp|int index
+inet6_rth_init|void *|void *bp|uint bp_len|int type|int segments
+inet6_rth_reverse|int|void *in|void *out
+inet6_rth_segments|int|void *bp
+inet6_rth_space|uint|int type|int segments
+inet_addr|uint|char *param1
+inet_aton|int|char *param1|void *param2
+inet_net_ntop|char *|int af|void *cp|int bits|char *buf|SIZE_T len
+inet_net_pton|int|int af|char *cp|void *buf|SIZE_T len
+inet_neta|char *|uint net|char *buf|SIZE_T len
+inet_network|uint|char *param1
+inet_nsap_addr|uint|char *cp|byte *buf|int len
+inet_nsap_ntoa|char *|int len|byte *cp|char *buf
+inet_ntop|char *|int param1|void *param2|char *param3|uint param4
+inet_pton|int|int param1|char *param2|void *param3
+initgroups|int|char *param1|uint param2
+initstate|char *|uint param1|char *param2|SIZE_T param3
+initstate_r|int|uint seed|char *statebuf|SIZE_T statelen|void *buf
+innetgr|int|char *netgroup|char *host|char *user|char *domain
+inotify_add_watch|int|int param1|char *param2|uint param3
+inotify_init|int
+inotify_init1|int|int param1
+inotify_rm_watch|int|int param1|int param2
+insque|void|void *param1|void *param2
+ioctl|int|int param1|int param2|...
+iruserok|int|uint raddr|int suser|char *remuser|char *locuser
+isalnum|int|int param1
+isalpha|int|int param1
+isascii|int|int param1
+isastream|int|int param1
+isatty|int|int param1
+isblank|int|int param1
+iscntrl|int|int param1
+isctype|int|int c|int mask
+isdigit|int|int param1
+isfdtype|int|int fd|int fdtype
+isgraph|int|int param1
+isinf|int|double value
+isinff|int|float value
+islower|int|int param1
+isnan|int|double value
+isnanf|int|float value
+isprint|int|int param1
+ispunct|int|int param1
+issetugid|int
+isspace|int|int param1
+isupper|int|int param1
+iswalnum|int|WINT param1
+iswalpha|int|WINT param1
+iswblank|int|WINT param1
+iswcntrl|int|WINT param1
+iswdigit|int|WINT param1
+iswgraph|int|WINT param1
+iswlower|int|WINT param1
+iswprint|int|WINT param1
+iswpunct|int|WINT param1
+iswspace|int|WINT param1
+iswupper|int|WINT param1
+iswxdigit|int|WINT param1
+isxdigit|int|int param1
+j0|double|double param1
+j0f|float|float param1
+j1|double|double param1
+j1f|float|float param1
+jn|double|int param1|double param2
+jnf|float|int param1|float param2
+jrand48|LONGWORD|ushort *param1
+jrand48_r|int|ushort *xsubi|void *buffer|LONGWORD *result
+kill|int|int param1|int param2
+killpg|int|int param1|int param2
+klogctl|int|int param1|char *param2|int param3
+l64a|char *|LONGWORD param1
+la_activity|void|SIZE_T *cookie|uint flag
+la_objclose|uint|SIZE_T *cookie
+la_objsearch|char *|char *name|SIZE_T *cookie|uint flag
+la_preinit|void|SIZE_T *cookie
+la_symbind32|SIZE_T|void *sym|uint ndx|SIZE_T *refcook|SIZE_T *defcook|uint *flags|char *symname
+la_symbind64|SIZE_T|void *sym|uint ndx|SIZE_T *refcook|SIZE_T *defcook|uint *flags|char *symname
+la_version|uint|uint version
+la_x32_gnu_pltexit|uint|void *sym|uint ndx|SIZE_T *refcook|SIZE_T *defcook|void *inregs|void *outregs|char *symname
+la_x86_64_gnu_pltexit|uint|void *sym|uint ndx|SIZE_T *refcook|SIZE_T *defcook|void *inregs|void *outregs|char *symname
+labs|LONGWORD|LONGWORD param1
+lchmod|int|char *param1|uint param2
+lchown|int|char *param1|uint param2|uint param3
+lckpwdf|int
+lcong48|void|ushort *param1
+lcong48_r|int|ushort *param|void *buffer
+ldexp|double|double param1|int param2
+ldexpf|float|float param1|int param2
+lfind|void *|void *param1|void *param2|SIZE_T *param3|SIZE_T param4|void *param5
+lgamma|double|double param1
+lgamma_r|double|double param1|int *param2
+lgammaf|float|float param1
+lgammaf_r|float|float param1|int *param2
+lgetxattr|INT_PTR|char *param1|char *param2|void *param3|SIZE_T param4
+link|int|char *param1|char *param2
+linkat|int|int param1|char *param2|int param3|char *param4|int param5
+lio_listio|int|int param1|void **param2|int param3|void *param4
+lio_listio64|int|int mode|void **list|int nent|void *sig
+listen|int|int param1|int param2
+listxattr|INT_PTR|char *param1|char *param2|SIZE_T param3
+llabs|longlong|longlong param1
+llistxattr|INT_PTR|char *param1|char *param2|SIZE_T param3
+llogb|LONGWORD|double x
+llogbf|LONGWORD|float x
+llrint|longlong|double param1
+llrintf|longlong|float param1
+llround|longlong|double param1
+llroundf|longlong|float param1
+localeconv|void *
+localtime|void *|LONGWORD *param1
+localtime_r|void *|LONGWORD *param1|void *param2
+lockf|int|int param1|int param2|longlong param3
+log|double|double param1
+log10|double|double param1
+log10f|float|float param1
+log10p1|double|double x
+log10p1f|float|float x
+log1p|double|double param1
+log1pf|float|float param1
+log2|double|double param1
+log2f|float|float param1
+log2p1|double|double x
+log2p1f|float|float x
+logb|double|double param1
+logbf|float|float param1
+logf|float|float param1
+login|void|void *entry
+login_tty|int|int param1
+logout|int|char *ut_line
+logp1|double|double x
+logp1f|float|float x
+logwtmp|void|char *ut_line|char *ut_name|char *ut_host
+longjmp|void|void *param1|int param2
+lrand48|LONGWORD
+lrand48_r|int|void *buffer|LONGWORD *result
+lremovexattr|int|char *param1|char *param2
+lrint|LONGWORD|double param1
+lrintf|LONGWORD|float param1
+lround|LONGWORD|double param1
+lroundf|LONGWORD|float param1
+lsearch|void *|void *param1|void *param2|SIZE_T *param3|SIZE_T param4|void *param5
+lseek|longlong|int param1|longlong param2|int param3
+lsetxattr|int|char *param1|char *param2|void *param3|SIZE_T param4|int param5
+lstat|int|char *param1|void *param2
+lstat64|int|char *file|void *buf
+lutimes|int|char *param1|void *param2
+madvise|int|void *param1|SIZE_T param2|int param3
+makecontext|void|void *param1|void *param2|int param3|...
+malloc|void *|SIZE_T param1
+malloc_info|int|int options|void *fp
+malloc_stats|void
+malloc_trim|int|SIZE_T pad
+malloc_usable_size|SIZE_T|void *param1
+mallopt|int|int param|int val
+mblen|int|char *param1|SIZE_T param2
+mbrlen|SIZE_T|char *param1|SIZE_T param2|void *param3
+mbrtoc16|SIZE_T|void *param1|char *param2|SIZE_T param3|void *param4
+mbrtoc32|SIZE_T|void *param1|char *param2|SIZE_T param3|void *param4
+mbrtoc8|SIZE_T|void *pc8|char *s|SIZE_T n|void *p
+mbrtowc|SIZE_T|wchar_t *param1|char *param2|SIZE_T param3|void *param4
+mbsinit|int|void *param1
+mbsnrtowcs|SIZE_T|wchar_t *param1|char **param2|SIZE_T param3|SIZE_T param4|void *param5
+mbsrtowcs|SIZE_T|wchar_t *param1|char **param2|SIZE_T param3|void *param4
+mbstowcs|SIZE_T|wchar_t *param1|char *param2|SIZE_T param3
+mbtowc|int|wchar_t *param1|char *param2|SIZE_T param3
+memalign|void *|SIZE_T param1|SIZE_T param2
+memalignment|SIZE_T|void *p
+memccpy|void *|void *param1|void *param2|int param3|SIZE_T param4
+memchr|void *|void *param1|int param2|SIZE_T param3
+memcmp|int|void *param1|void *param2|SIZE_T param3
+memcpy|void *|void *param1|void *param2|SIZE_T param3
+memfd_create|int|char *param1|uint param2
+memfrob|void *|void *s|SIZE_T n
+memmem|void *|void *param1|SIZE_T param2|void *param3|SIZE_T param4
+memmove|void *|void *param1|void *param2|SIZE_T param3
+mempcpy|void *|void *param1|void *param2|SIZE_T param3
+memrchr|void *|void *param1|int param2|SIZE_T param3
+memset|void *|void *param1|int param2|SIZE_T param3
+memset_explicit|void *|void *s|int c|SIZE_T n
+mincore|int|void *param1|SIZE_T param2|byte *param3
+mkdir|int|char *param1|uint param2
+mkdirat|int|int param1|char *param2|uint param3
+mkdtemp|char *|char *param1
+mkfifo|int|char *param1|uint param2
+mkfifoat|int|int param1|char *param2|uint param3
+mkostemp|int|char *param1|int param2
+mkostemp64|int|char *template|int flags
+mkostemps|int|char *param1|int param2|int param3
+mkostemps64|int|char *template|int suffixlen|int flags
+mkstemp|int|char *param1
+mkstemp64|int|char *template
+mkstemps|int|char *param1|int param2
+mkstemps64|int|char *template|int suffixlen
+mktemp|char *|char *param1
+mktime|LONGWORD|void *param1
+mlock|int|void *param1|SIZE_T param2
+mlock2|int|void *param1|SIZE_T param2|uint param3
+mlockall|int|int param1
+mmap|void *|void *param1|SIZE_T param2|int param3|int param4|int param5|longlong param6
+modf|double|double param1|double *param2
+modff|float|float param1|float *param2
+mount|int|char *param1|char *param2|char *param3|ULONGWORD param4|void *param5
+mprotect|int|void *param1|SIZE_T param2|int param3
+mq_unlink|int|char *param1
+mrand48|LONGWORD
+mrand48_r|int|void *buffer|LONGWORD *result
+mremap|void *|void *param1|SIZE_T param2|SIZE_T param3|int param4|...
+mseal|int|void *addr|SIZE_T len|ULONGWORD flags
+msgctl|int|int param1|int param2|void *param3
+msgget|int|int param1|int param2
+msgrcv|INT_PTR|int param1|void *param2|SIZE_T param3|LONGWORD param4|int param5
+msgsnd|int|int param1|void *param2|SIZE_T param3|int param4
+msync|int|void *param1|SIZE_T param2|int param3
+mtx_destroy|void|void *param1
+mtx_init|int|void *param1|int param2
+mtx_lock|int|void *param1
+mtx_timedlock|int|void *param1|void *param2
+mtx_trylock|int|void *param1
+mtx_unlock|int|void *param1
+munlock|int|void *param1|SIZE_T param2
+munlockall|int
+munmap|int|void *param1|SIZE_T param2
+name_to_handle_at|int|int param1|char *param2|void *param3|int *param4|int param5
+nan|double|char *param1
+nanf|float|char *param1
+nanosleep|int|void *param1|void *param2
+nearbyint|double|double param1
+nearbyintf|float|float param1
+nextafter|double|double param1|double param2
+nextafterf|float|float param1|float param2
+nextdown|double|double x
+nextdownf|float|float x
+nextup|double|double x
+nextupf|float|float x
+nftw|int|char *param1|void *param2|int param3|int param4
+ngettext|char *|char *param1|char *param2|ULONGWORD param3
+nice|int|int param1
+nrand48|LONGWORD|ushort *param1
+nrand48_r|int|ushort *xsubi|void *buffer|LONGWORD *result
+ns_datetosecs|uint|char *param1|int *param2
+ns_format_ttl|int|ULONGWORD param1|char *param2|SIZE_T param3
+ns_get16|uint|byte *param1
+ns_get32|ULONGWORD|byte *param1
+ns_initparse|int|byte *param1|int param2|void *param3
+ns_makecanon|int|char *param1|char *param2|SIZE_T param3
+ns_name_compress|int|char *param1|byte *param2|SIZE_T param3|byte **param4|byte **param5
+ns_name_ntol|int|byte *param1|byte *param2|SIZE_T param3
+ns_name_ntop|int|byte *param1|char *param2|SIZE_T param3
+ns_name_pack|int|byte *param1|byte *param2|int param3|byte **param4|byte **param5
+ns_name_pton|int|char *param1|byte *param2|SIZE_T param3
+ns_name_rollback|void|byte *param1|byte **param2|byte **param3
+ns_name_skip|int|byte **param1|byte *param2
+ns_name_uncompress|int|byte *param1|byte *param2|byte *param3|char *param4|SIZE_T param5
+ns_name_unpack|int|byte *param1|byte *param2|byte *param3|byte *param4|SIZE_T param5
+ns_parse_ttl|int|char *param1|ULONGWORD *param2
+ns_put16|void|uint param1|byte *param2
+ns_put32|void|ULONGWORD param1|byte *param2
+ns_samedomain|int|char *param1|char *param2
+ns_samename|int|char *param1|char *param2
+ns_sprintrr|int|void *param1|void *param2|char *param3|char *param4|char *param5|SIZE_T param6
+ns_subdomain|int|char *param1|char *param2
+ntohl|uint|uint param1
+ntohs|ushort|ushort param1
+ntp_adjtime|int|void *tntx
+ntp_gettime|int|void *ntv
+ntp_gettimex|int|void *ntv
+obstack_printf|int|void *obstack|char *format|...
+obstack_vprintf|int|void *obstack|char *format|void *args
+on_exit|int|void *func|void *arg
+open|int|char *param1|int param2|...
+open64|int|char *file|int oflag|...
+open_by_handle_at|int|int param1|void *param2|int param3
+open_memstream|void *|char **param1|SIZE_T *param2
+open_wmemstream|void *|wchar_t **param1|SIZE_T *param2
+openat|int|int param1|char *param2|int param3|...
+openat2|int|int dfd|char *filename|void *how|ULONGWORD usize
+openat64|int|int fd|char *file|int oflag|...
+opendir|void *|char *param1
+openlog|void|char *param1|int param2|int param3
+openpty|int|int *param1|int *param2|char *param3|void *param4|void *param5
+pathconf|LONGWORD|char *param1|int param2
+pause|int
+pclose|int|void *param1
+perror|void|char *param1
+personality|int|ULONGWORD param1
+pipe|int|int *param1
+pipe2|int|int *param1|int param2
+pkey_alloc|int|uint flags|uint access_restrictions
+pkey_free|int|int key
+pkey_get|int|int key
+pkey_mprotect|int|void *addr|SIZE_T len|int prot|int pkey
+pkey_set|int|int key|uint access_restrictions
+poll|int|void *param1|ULONGWORD param2|int param3
+popen|void *|char *param1|char *param2
+posix_close|int|int param1|int param2
+posix_fadvise|int|int param1|longlong param2|longlong param3|int param4
+posix_fallocate|int|int param1|longlong param2|longlong param3
+posix_madvise|int|void *param1|SIZE_T param2|int param3
+posix_memalign|int|void **param1|SIZE_T param2|SIZE_T param3
+posix_openpt|int|int param1
+posix_spawn|int|int *param1|char *param2|void *param3|void *param4|char **param5|char **param6
+posix_spawn_file_actions_addchdir|int|void *actions|char *path
+posix_spawn_file_actions_addchdir_np|int|void *param1|char *param2
+posix_spawn_file_actions_addclose|int|void *param1|int param2
+posix_spawn_file_actions_addclosefrom_np|int|void *param1|int from
+posix_spawn_file_actions_adddup2|int|void *param1|int param2|int param3
+posix_spawn_file_actions_addfchdir|int|void *param1|int fd
+posix_spawn_file_actions_addfchdir_np|int|void *param1|int param2
+posix_spawn_file_actions_addopen|int|void *param1|int param2|char *param3|int param4|uint param5
+posix_spawn_file_actions_addtcsetpgrp_np|int|void *param1|int tcfd
+posix_spawn_file_actions_destroy|int|void *param1
+posix_spawn_file_actions_init|int|void *param1
+posix_spawnattr_destroy|int|void *param1
+posix_spawnattr_getcgroup_np|int|void *attr|int *cgroup
+posix_spawnattr_getflags|int|void *param1|short *param2
+posix_spawnattr_getpgroup|int|void *param1|int *param2
+posix_spawnattr_getschedparam|int|void *param1|void *param2
+posix_spawnattr_getschedpolicy|int|void *param1|int *param2
+posix_spawnattr_getsigdefault|int|void *param1|void *param2
+posix_spawnattr_getsigmask|int|void *param1|void *param2
+posix_spawnattr_init|int|void *param1
+posix_spawnattr_setcgroup_np|int|void *attr|int cgroup
+posix_spawnattr_setflags|int|void *param1|short param2
+posix_spawnattr_setpgroup|int|void *param1|int param2
+posix_spawnattr_setschedparam|int|void *param1|void *param2
+posix_spawnattr_setschedpolicy|int|void *param1|int param2
+posix_spawnattr_setsigdefault|int|void *param1|void *param2
+posix_spawnattr_setsigmask|int|void *param1|void *param2
+posix_spawnp|int|int *param1|char *param2|void *param3|void *param4|char **param5|char **param6
+pow|double|double param1|double param2
+pow10|double|double param1
+pow10f|float|float param1
+powf|float|float param1|float param2
+pown|double|double x|longlong y
+pownf|float|float x|longlong y
+powr|double|double x|double y
+powrf|float|float x|float y
+ppoll|int|void *param1|ULONGWORD param2|void *param3|void *param4
+prctl|int|int param1|...
+pread|INT_PTR|int param1|void *param2|SIZE_T param3|longlong param4
+preadv|INT_PTR|int param1|void *param2|int param3|longlong param4
+preadv2|INT_PTR|int param1|void *param2|int param3|longlong param4|int param5
+printf|int|char *param1|...
+prlimit|int|int param1|int param2|void *param3|void *param4
+process_mrelease|int|int pidfd|uint flags
+process_vm_readv|INT_PTR|int param1|void *param2|ULONGWORD param3|void *param4|ULONGWORD param5|ULONGWORD param6
+process_vm_writev|INT_PTR|int param1|void *param2|ULONGWORD param3|void *param4|ULONGWORD param5|ULONGWORD param6
+profil|int|ushort *sample_buffer|SIZE_T size|SIZE_T offset|uint scale
+pselect|int|int param1|void *param2|void *param3|void *param4|void *param5|void *param6
+psiginfo|void|void *param1|char *param2
+psignal|void|int param1|char *param2
+pthread_atfork|int|void *param1|void *param2|void *param3
+pthread_attr_destroy|int|void *param1
+pthread_attr_getaffinity_np|int|void *attr|SIZE_T cpusetsize|void *cpuset
+pthread_attr_getdetachstate|int|void *param1|int *param2
+pthread_attr_getguardsize|int|void *param1|SIZE_T *param2
+pthread_attr_getinheritsched|int|void *param1|int *param2
+pthread_attr_getschedparam|int|void *param1|void *param2
+pthread_attr_getschedpolicy|int|void *param1|int *param2
+pthread_attr_getscope|int|void *param1|int *param2
+pthread_attr_getsigmask_np|int|void *attr|void *sigmask
+pthread_attr_getstack|int|void *param1|void **param2|SIZE_T *param3
+pthread_attr_getstackaddr|int|void *attr|void **stackaddr
+pthread_attr_getstacksize|int|void *param1|SIZE_T *param2
+pthread_attr_init|int|void *param1
+pthread_attr_setaffinity_np|int|void *attr|SIZE_T cpusetsize|void *cpuset
+pthread_attr_setdetachstate|int|void *param1|int param2
+pthread_attr_setguardsize|int|void *param1|SIZE_T param2
+pthread_attr_setinheritsched|int|void *param1|int param2
+pthread_attr_setschedparam|int|void *param1|void *param2
+pthread_attr_setschedpolicy|int|void *param1|int param2
+pthread_attr_setscope|int|void *param1|int param2
+pthread_attr_setsigmask_np|int|void *attr|void *sigmask
+pthread_attr_setstack|int|void *param1|void *param2|SIZE_T param3
+pthread_attr_setstackaddr|int|void *attr|void *stackaddr
+pthread_attr_setstacksize|int|void *param1|SIZE_T param2
+pthread_barrier_destroy|int|void *param1
+pthread_barrier_init|int|void *param1|void *param2|uint param3
+pthread_barrier_wait|int|void *param1
+pthread_barrierattr_destroy|int|void *param1
+pthread_barrierattr_getpshared|int|void *param1|int *param2
+pthread_barrierattr_init|int|void *param1
+pthread_barrierattr_setpshared|int|void *param1|int param2
+pthread_cond_broadcast|int|void *param1
+pthread_cond_destroy|int|void *param1
+pthread_cond_init|int|void *param1|void *param2
+pthread_cond_signal|int|void *param1
+pthread_cond_timedwait|int|void *param1|void *param2|void *param3
+pthread_cond_wait|int|void *param1|void *param2
+pthread_condattr_destroy|int|void *param1
+pthread_condattr_getclock|int|void *param1|int *param2
+pthread_condattr_getpshared|int|void *param1|int *param2
+pthread_condattr_init|int|void *param1
+pthread_condattr_setclock|int|void *param1|int param2
+pthread_condattr_setpshared|int|void *param1|int param2
+pthread_create|int|void *param1|void *param2|void *param3|void *param4
+pthread_exit|void|void *param1
+pthread_getattr_default_np|int|void *param1
+pthread_getconcurrency|int
+pthread_key_create|int|void *param1|void *param2
+pthread_mutex_clocklock|int|void *mutex|int clockid|void *abstime
+pthread_mutex_consistent|int|void *param1
+pthread_mutex_consistent_np|int|void *param1
+pthread_mutex_destroy|int|void *param1
+pthread_mutex_getprioceiling|int|void *param1|int *param2
+pthread_mutex_init|int|void *param1|void *param2
+pthread_mutex_lock|int|void *param1
+pthread_mutex_setprioceiling|int|void *param1|int param2|int *param3
+pthread_mutex_timedlock|int|void *param1|void *param2
+pthread_mutex_trylock|int|void *param1
+pthread_mutex_unlock|int|void *param1
+pthread_mutexattr_destroy|int|void *param1
+pthread_mutexattr_getprioceiling|int|void *param1|int *param2
+pthread_mutexattr_getprotocol|int|void *param1|int *param2
+pthread_mutexattr_getpshared|int|void *param1|int *param2
+pthread_mutexattr_getrobust|int|void *param1|int *param2
+pthread_mutexattr_getrobust_np|int|void *param1|int *param2
+pthread_mutexattr_gettype|int|void *param1|int *param2
+pthread_mutexattr_init|int|void *param1
+pthread_mutexattr_setprioceiling|int|void *param1|int param2
+pthread_mutexattr_setprotocol|int|void *param1|int param2
+pthread_mutexattr_setpshared|int|void *param1|int param2
+pthread_mutexattr_setrobust|int|void *param1|int param2
+pthread_mutexattr_setrobust_np|int|void *param1|int param2
+pthread_mutexattr_settype|int|void *param1|int param2
+pthread_once|int|void *param1|void *param2
+pthread_rwlock_clockrdlock|int|void *rwlock|int clockid|void *abstime
+pthread_rwlock_clockwrlock|int|void *rwlock|int clockid|void *abstime
+pthread_rwlock_destroy|int|void *param1
+pthread_rwlock_init|int|void *param1|void *param2
+pthread_rwlock_rdlock|int|void *param1
+pthread_rwlock_timedrdlock|int|void *param1|void *param2
+pthread_rwlock_timedwrlock|int|void *param1|void *param2
+pthread_rwlock_tryrdlock|int|void *param1
+pthread_rwlock_trywrlock|int|void *param1
+pthread_rwlock_unlock|int|void *param1
+pthread_rwlock_wrlock|int|void *param1
+pthread_rwlockattr_destroy|int|void *param1
+pthread_rwlockattr_getkind_np|int|void *attr|int *pref
+pthread_rwlockattr_getpshared|int|void *param1|int *param2
+pthread_rwlockattr_init|int|void *param1
+pthread_rwlockattr_setkind_np|int|void *attr|int pref
+pthread_rwlockattr_setpshared|int|void *param1|int param2
+pthread_setattr_default_np|int|void *param1
+pthread_setcancelstate|int|int param1|int *param2
+pthread_setcanceltype|int|int param1|int *param2
+pthread_setconcurrency|int|int param1
+pthread_sigmask|int|int param1|void *param2|void *param3
+pthread_spin_destroy|int|void *param1
+pthread_spin_init|int|void *param1|int param2
+pthread_spin_lock|int|void *param1
+pthread_spin_trylock|int|void *param1
+pthread_spin_unlock|int|void *param1
+pthread_testcancel|void
+pthread_yield|int
+ptrace|LONGWORD|int param1|...
+ptsname|char *|int param1
+ptsname_r|int|int param1|char *param2|SIZE_T param3
+putc|int|int param1|void *param2
+putc_unlocked|int|int param1|void *param2
+putchar|int|int param1
+putchar_unlocked|int|int param1
+putenv|int|char *param1
+putgrent|int|void *param1|void *param2
+putpwent|int|void *param1|void *param2
+puts|int|char *param1
+putspent|int|void *param1|void *param2
+pututline|void *|void *param1
+pututxline|void *|void *param1
+putw|int|int param1|void *param2
+putwc|WINT|wchar_t param1|void *param2
+putwc_unlocked|WINT|wchar_t param1|void *param2
+putwchar|WINT|wchar_t param1
+putwchar_unlocked|WINT|wchar_t param1
+pvalloc|void *|SIZE_T size
+pwrite|INT_PTR|int param1|void *param2|SIZE_T param3|longlong param4
+pwritev|INT_PTR|int param1|void *param2|int param3|longlong param4
+pwritev2|INT_PTR|int param1|void *param2|int param3|longlong param4|int param5
+qsort|void|void *param1|SIZE_T param2|SIZE_T param3|void *param4
+qsort_r|void|void *param1|SIZE_T param2|SIZE_T param3|void *param4|void *param5
+quick_exit|void|int param1
+quotactl|int|int param1|char *param2|int param3|char *param4
+raise|int|int param1
+rand|int
+rand_r|int|uint *param1
+random|LONGWORD
+random_r|int|void *buf|int *result
+rawmemchr|void *|void *s|int c
+rcmd|int|char **ahost|ushort rport|char *locuser|char *remuser|char *cmd|int *fd2p
+re_compile_fastmap|int|void *buffer
+re_compile_pattern|char *|char *pattern|SIZE_T length|void *buffer
+read|INT_PTR|int param1|void *param2|SIZE_T param3
+readahead|INT_PTR|int param1|longlong param2|SIZE_T param3
+readdir|void *|void *param1
+readdir64|void *|void *dirp
+readdir64_r|int|void *dirp|void *entry|void **result
+readdir_r|int|void *param1|void *param2|void **param3
+readlink|INT_PTR|char *param1|char *param2|SIZE_T param3
+readlinkat|INT_PTR|int param1|char *param2|char *param3|SIZE_T param4
+readv|INT_PTR|int param1|void *param2|int param3
+realloc|void *|void *param1|SIZE_T param2
+reallocarray|void *|void *param1|SIZE_T param2|SIZE_T param3
+realpath|char *|char *param1|char *param2
+reboot|int|int param1
+recv|INT_PTR|int param1|void *param2|SIZE_T param3|int param4
+recvfrom|INT_PTR|int param1|void *param2|SIZE_T param3|int param4|void *param5|uint *param6
+recvmmsg|int|int param1|void *param2|uint param3|uint param4|void *param5
+recvmsg|INT_PTR|int param1|void *param2|int param3
+regcomp|int|void *param1|char *param2|int param3
+regerror|SIZE_T|int param1|void *param2|char *param3|SIZE_T param4
+regexec|int|void *param1|char *param2|SIZE_T param3|void *param4|int param5
+regfree|void|void *param1
+remainder|double|double param1|double param2
+remainderf|float|float param1|float param2
+remap_file_pages|int|void *param1|SIZE_T param2|int param3|SIZE_T param4|int param5
+remove|int|char *param1
+removexattr|int|char *param1|char *param2
+remque|void|void *param1
+remquo|double|double param1|double param2|int *param3
+remquof|float|float param1|float param2|int *param3
+rename|int|char *param1|char *param2
+renameat|int|int param1|char *param2|int param3|char *param4
+renameat2|int|int oldfd|char *old|int newfd|char *new|uint flags
+res_dnok|int|char *param1
+res_hnok|int|char *param1
+res_init|int
+res_mailok|int|char *param1
+res_mkquery|int|int param1|char *param2|int param3|int param4|byte *param5|int param6|byte *param7|byte *param8|int param9
+res_ownok|int|char *param1
+res_query|int|char *param1|int param2|int param3|byte *param4|int param5
+res_querydomain|int|char *param1|char *param2|int param3|int param4|byte *param5|int param6
+res_search|int|char *param1|int param2|int param3|byte *param4|int param5
+res_send|int|byte *param1|int param2|byte *param3|int param4
+revoke|int|char *file
+rewind|void|void *param1
+rewinddir|void|void *param1
+rexec|int|char **ahost|int rport|char *name|char *pass|char *cmd|int *fd2p
+rindex|char *|char *param1|int param2
+rint|double|double param1
+rintf|float|float param1
+rmdir|int|char *param1
+rootn|double|double x|longlong y
+rootnf|float|float x|longlong y
+round|double|double param1
+roundeven|double|double param1
+roundevenf|float|float param1
+roundf|float|float param1
+rpmatch|int|char *response
+rresvport|int|int *alport
+rsqrt|double|double x
+rsqrtf|float|float x
+ruserok|int|char *rhost|int suser|char *remuser|char *locuser
+sbrk|void *|INT_PTR param1
+scalb|double|double param1|double param2
+scalbf|float|float param1|float param2
+scalbln|double|double param1|LONGWORD param2
+scalblnf|float|float param1|LONGWORD param2
+scalbn|double|double param1|int param2
+scalbnf|float|float param1|int param2
+scandir|int|char *param1|void **param2|void *param3|void *param4
+scandir64|int|char *dir|void **namelist|void *selector|void *cmp
+scandirat|int|int dfd|char *dir|void **namelist|void *selector|void *cmp
+scandirat64|int|int dfd|char *dir|void **namelist|void *selector|void *cmp
+scanf|int|char *param1|...
+sched_get_priority_max|int|int param1
+sched_get_priority_min|int|int param1
+sched_getaffinity|int|int param1|SIZE_T param2|void *param3
+sched_getattr|int|int tid|void *attr|uint size|uint flags
+sched_getcpu|int
+sched_getparam|int|int param1|void *param2
+sched_getscheduler|int|int param1
+sched_rr_get_interval|int|int param1|void *param2
+sched_setaffinity|int|int param1|SIZE_T param2|void *param3
+sched_setattr|int|int tid|void *attr|uint flags
+sched_setparam|int|int param1|void *param2
+sched_setscheduler|int|int param1|int param2|void *param3
+sched_yield|int
+secure_getenv|char *|char *param1
+seed48|ushort *|ushort *param1
+seed48_r|int|ushort *seed16v|void *buffer
+seekdir|void|void *param1|LONGWORD param2
+select|int|int param1|void *param2|void *param3|void *param4|void *param5
+sem_clockwait|int|void *sem|int clock|void *abstime
+sem_close|int|void *param1
+sem_destroy|int|void *param1
+sem_getvalue|int|void *param1|int *param2
+sem_init|int|void *param1|int param2|uint param3
+sem_open|void *|char *param1|int param2|...
+sem_post|int|void *param1
+sem_timedwait|int|void *param1|void *param2
+sem_trywait|int|void *param1
+sem_unlink|int|char *param1
+sem_wait|int|void *param1
+semctl|int|int param1|int param2|int param3|...
+semget|int|int param1|int param2|int param3
+semop|int|int param1|void *param2|SIZE_T param3
+semtimedop|int|int param1|void *param2|SIZE_T param3|void *param4
+send|INT_PTR|int param1|void *param2|SIZE_T param3|int param4
+sendfile|INT_PTR|int param1|int param2|longlong *param3|SIZE_T param4
+sendfile64|INT_PTR|int out_fd|int in_fd|void *offset|SIZE_T count
+sendmmsg|int|int param1|void *param2|uint param3|uint param4
+sendmsg|INT_PTR|int param1|void *param2|int param3
+sendto|INT_PTR|int param1|void *param2|SIZE_T param3|int param4|void *param5|uint param6
+setbuf|void|void *param1|char *param2
+setbuffer|void|void *param1|char *param2|SIZE_T param3
+setcontext|int|void *param1
+setdomainname|int|char *param1|SIZE_T param2
+setegid|int|uint param1
+setenv|int|char *param1|char *param2|int param3
+seteuid|int|uint param1
+setfsgid|int|uint param1
+setfsuid|int|uint param1
+setgid|int|uint param1
+setgrent|void
+setgroups|int|SIZE_T param1|uint *param2
+sethostent|void|int param1
+sethostid|int|LONGWORD id
+sethostname|int|char *param1|SIZE_T param2
+setitimer|int|int param1|void *param2|void *param3
+setjmp|int|void *param1
+setkey|void|char *param1
+setlinebuf|void|void *param1
+setlocale|char *|int param1|char *param2
+setlogin|int|char *name
+setlogmask|int|int param1
+setmntent|void *|char *param1|char *param2
+setnetent|void|int param1
+setnetgrent|int|char *netgroup
+setns|int|int param1|int param2
+setpayload|int|double *x|double payload
+setpayloadf|int|float *x|float payload
+setpayloadsig|int|double *x|double payload
+setpayloadsigf|int|float *x|float payload
+setpgid|int|int param1|int param2
+setpgrp|int
+setpriority|int|int param1|uint param2|int param3
+setprotoent|void|int param1
+setpwent|void
+setregid|int|uint param1|uint param2
+setresgid|int|uint param1|uint param2|uint param3
+setresuid|int|uint param1|uint param2|uint param3
+setreuid|int|uint param1|uint param2
+setrlimit|int|int param1|void *param2
+setrpcent|void|int stayopen
+setservent|void|int param1
+setsid|int
+setsockopt|int|int param1|int param2|int param3|void *param4|uint param5
+setsourcefilter|int|int s|uint interface_addr|void *group|uint grouplen|uint fmode|uint numsrc|void *slist
+setspent|void
+setstate|char *|char *param1
+setstate_r|int|char *statebuf|void *buf
+settimeofday|int|void *param1|void *param2
+setuid|int|uint param1
+setusershell|void
+setutent|void
+setutxent|void
+setvbuf|int|void *param1|char *param2|int param3|SIZE_T param4
+setxattr|int|char *param1|char *param2|void *param3|SIZE_T param4|int param5
+sgetspent|void *|char *param1
+sgetspent_r|int|char *string|void *result_buf|char *buffer|SIZE_T buflen|void **result
+shm_open|int|char *param1|int param2|uint param3
+shm_unlink|int|char *param1
+shmat|void *|int param1|void *param2|int param3
+shmctl|int|int param1|int param2|void *param3
+shmdt|int|void *param1
+shmget|int|int param1|SIZE_T param2|int param3
+shutdown|int|int param1|int param2
+sigabbrev_np|char *|int sig
+sigaction|int|int param1|void *param2|void *param3
+sigaddset|int|void *param1|int param2
+sigaltstack|int|void *param1|void *param2
+sigandset|int|void *param1|void *param2|void *param3
+sigblock|int|int mask
+sigdelset|int|void *param1|int param2
+sigdescr_np|char *|int sig
+sigemptyset|int|void *param1
+sigfillset|int|void *param1
+siggetmask|int
+sighold|int|int param1
+sigignore|int|int param1
+siginterrupt|int|int param1|int param2
+sigisemptyset|int|void *param1
+sigismember|int|void *param1|int param2
+siglongjmp|void|void *param1|int param2
+signal|void|int param1|void *param2
+signalfd|int|int param1|void *param2|int param3
+significand|double|double param1
+significandf|float|float param1
+sigorset|int|void *param1|void *param2|void *param3
+sigpause|int|int param1
+sigpending|int|void *param1
+sigprocmask|int|int param1|void *param2|void *param3
+sigrelse|int|int param1
+sigreturn|int|void *scp
+sigset|void|int param1|void *param2
+sigsetjmp|int|void *param1|int param2
+sigsetmask|int|int mask
+sigstack|int|void *ss|void *oss
+sigsuspend|int|void *param1
+sigtimedwait|int|void *param1|void *param2|void *param3
+sigwait|int|void *param1|int *param2
+sigwaitinfo|int|void *param1|void *param2
+sin|double|double param1
+sincos|void|double param1|double *param2|double *param3
+sincosf|void|float param1|float *param2|float *param3
+sinf|float|float param1
+sinh|double|double param1
+sinhf|float|float param1
+sinpi|double|double x
+sinpif|float|float x
+sleep|uint|uint param1
+snprintf|int|char *param1|SIZE_T param2|char *param3|...
+sockatmark|int|int param1
+socket|int|int param1|int param2|int param3
+socketpair|int|int param1|int param2|int param3|int *param4
+splice|INT_PTR|int param1|longlong *param2|int param3|longlong *param4|SIZE_T param5|uint param6
+sprintf|int|char *param1|char *param2|...
+sqrt|double|double param1
+sqrtf|float|float param1
+srand|void|uint param1
+srand48|void|LONGWORD param1
+srand48_r|int|LONGWORD seedval|void *buffer
+srandom|void|uint param1
+srandom_r|int|uint seed|void *buf
+sscanf|int|char *param1|char *param2|...
+stat|int|char *param1|void *param2
+stat64|int|char *file|void *buf
+statfs|int|char *param1|void *param2
+statfs64|int|char *file|void *buf
+statvfs|int|char *param1|void *param2
+statvfs64|int|char *file|void *buf
+statx|int|int param1|char *param2|int param3|uint param4|void *param5
+stime|int|LONGWORD *param1
+stpcpy|char *|char *param1|char *param2
+stpncpy|char *|char *param1|char *param2|SIZE_T param3
+strcasecmp|int|char *param1|char *param2
+strcasestr|char *|char *param1|char *param2
+strcat|char *|char *param1|char *param2
+strchr|char *|char *param1|int param2
+strchrnul|char *|char *param1|int param2
+strcmp|int|char *param1|char *param2
+strcoll|int|char *param1|char *param2
+strcpy|char *|char *param1|char *param2
+strdup|char *|char *param1
+strerror|char *|int param1
+strerror_r|int|int param1|char *param2|SIZE_T param3
+strerrordesc_np|char *|int err
+strerrorname_np|char *|int err
+strfmon|INT_PTR|char *param1|SIZE_T param2|char *param3|...
+strfromd|int|char *dest|SIZE_T size|char *format|double f
+strfromf|int|char *dest|SIZE_T size|char *format|float f
+strfry|char *|char *string
+strftime|SIZE_T|char *param1|SIZE_T param2|char *param3|void *param4
+strncasecmp|int|char *param1|char *param2|SIZE_T param3
+strncat|char *|char *param1|char *param2|SIZE_T param3
+strncmp|int|char *param1|char *param2|SIZE_T param3
+strncpy|char *|char *param1|char *param2|SIZE_T param3
+strndup|char *|char *param1|SIZE_T param2
+strnlen|SIZE_T|char *param1|SIZE_T param2
+strpbrk|char *|char *param1|char *param2
+strptime|char *|char *param1|char *param2|void *param3
+strrchr|char *|char *param1|int param2
+strsep|char *|char **param1|char *param2
+strsignal|char *|int param1
+strstr|char *|char *param1|char *param2
+strtod|double|char *param1|char **param2
+strtod_l|double|char *param1|char **param2|void *param3
+strtof|float|char *param1|char **param2
+strtof_l|float|char *param1|char **param2|void *param3
+strtok|char *|char *param1|char *param2
+strtok_r|char *|char *param1|char *param2|char **param3
+strtol|LONGWORD|char *param1|char **param2|int param3
+strtoll|longlong|char *param1|char **param2|int param3
+strtoq|longlong|char *nptr|char **endptr|int base
+strtoul|ULONGWORD|char *param1|char **param2|int param3
+strtoull|ulonglong|char *param1|char **param2|int param3
+strtouq|ulonglong|char *nptr|char **endptr|int base
+strverscmp|int|char *param1|char *param2
+swab|void|void *param1|void *param2|INT_PTR param3
+swapcontext|int|void *param1|void *param2
+swapoff|int|char *param1
+swapon|int|char *param1|int param2
+swprintf|int|wchar_t *param1|SIZE_T param2|wchar_t *param3|...
+swscanf|int|wchar_t *param1|wchar_t *param2|...
+symlink|int|char *param1|char *param2
+symlinkat|int|char *param1|int param2|char *param3
+sync|void
+sync_file_range|int|int param1|longlong param2|longlong param3|uint param4
+syncfs|int|int param1
+syscall|LONGWORD|LONGWORD param1|...
+sysconf|LONGWORD|int param1
+sysinfo|int|void *param1
+syslog|void|int param1|char *param2|...
+system|int|char *param1
+tan|double|double param1
+tanf|float|float param1
+tanh|double|double param1
+tanhf|float|float param1
+tanpi|double|double x
+tanpif|float|float x
+tcdrain|int|int param1
+tcflow|int|int param1|int param2
+tcflush|int|int param1|int param2
+tcgetattr|int|int param1|void *param2
+tcgetpgrp|int|int param1
+tcgetsid|int|int param1
+tcgetwinsize|int|int param1|void *param2
+tcsendbreak|int|int param1|int param2
+tcsetattr|int|int param1|int param2|void *param3
+tcsetpgrp|int|int param1|int param2
+tcsetwinsize|int|int param1|void *param2
+tdelete|void *|void *param1|void **param2|void *param3
+tdestroy|void|void *param1|void *param2
+tee|INT_PTR|int param1|int param2|SIZE_T param3|uint param4
+telldir|LONGWORD|void *param1
+tempnam|char *|char *param1|char *param2
+textdomain|char *|char *param1
+tfind|void *|void *param1|void **param2|void *param3
+tgamma|double|double param1
+tgammaf|float|float param1
+thrd_exit|void|int param1
+thrd_sleep|int|void *param1|void *param2
+thrd_yield|void
+time|LONGWORD|LONGWORD *param1
+timegm|LONGWORD|void *param1
+timelocal|LONGWORD|void *tp
+timer_create|int|int param1|void *param2|void *param3
+timerfd_create|int|int param1|int param2
+timerfd_gettime|int|int param1|void *param2
+timerfd_settime|int|int param1|int param2|void *param3|void *param4
+timespec_get|int|void *param1|int param2
+timespec_getres|int|void *ts|int base
+tmpfile|void *
+tmpfile64|void *
+tmpnam|char *|char *param1
+tmpnam_r|char *|char *s
+toascii|int|int param1
+tolower|int|int param1
+totalorder|int|double *x|double *y
+totalorderf|int|float *x|float *y
+totalorderf128|int|void *x|void *y
+totalorderf32|int|void *x|void *y
+totalorderf32x|int|void *x|void *y
+totalorderf64|int|void *x|void *y
+totalorderf64x|int|void *x|void *y
+totalorderl|int|void *x|void *y
+totalordermag|int|double *x|double *y
+totalordermagf|int|float *x|float *y
+totalordermagf128|int|void *x|void *y
+totalordermagf32|int|void *x|void *y
+totalordermagf32x|int|void *x|void *y
+totalordermagf64|int|void *x|void *y
+totalordermagf64x|int|void *x|void *y
+totalordermagl|int|void *x|void *y
+toupper|int|int param1
+towlower|WINT|WINT param1
+towupper|WINT|WINT param1
+trunc|double|double param1
+truncate|int|char *param1|longlong param2
+truncf|float|float param1
+tsearch|void *|void *param1|void **param2|void *param3
+ttyname|char *|int param1
+ttyname_r|int|int param1|char *param2|SIZE_T param3
+ttyslot|int
+twalk|void|void *param1|void *param2
+twalk_r|void|void *root|void *param2|void *closure
+tzset|void
+uabs|uint|int x
+ualarm|uint|uint param1|uint param2
+ufromfp|double|double x|int round|uint width
+ufromfpf|float|float x|int round|uint width
+ufromfpx|double|double x|int round|uint width
+ufromfpxf|float|float x|int round|uint width
+ulabs|ULONGWORD|LONGWORD x
+ulckpwdf|int
+ullabs|ulonglong|longlong x
+umask|uint|uint param1
+umount|int|char *param1
+umount2|int|char *param1|int param2
+uname|int|void *param1
+ungetc|int|int param1|void *param2
+ungetwc|WINT|WINT param1|void *param2
+unlink|int|char *param1
+unlinkat|int|int param1|char *param2|int param3
+unlockpt|int|int param1
+unsetenv|int|char *param1
+unshare|int|int param1
+updwtmp|void|char *param1|void *param2
+updwtmpx|void|char *param1|void *param2
+usleep|int|uint param1
+utime|int|char *param1|void *param2
+utimensat|int|int param1|char *param2|void *param3|int param4
+utimes|int|char *param1|void *param2
+utmpname|int|char *param1
+utmpxname|int|char *param1
+valloc|void *|SIZE_T param1
+vasprintf|int|char **param1|char *param2|void *param3
+vdprintf|int|int param1|char *param2|void *param3
+verr|void|int param1|char *param2|void *param3
+verrx|void|int param1|char *param2|void *param3
+versionsort|int|void **param1|void **param2
+versionsort64|int|void **e1|void **e2
+vfork|int
+vfprintf|int|void *param1|char *param2|void *param3
+vfscanf|int|void *param1|char *param2|void *param3
+vfwprintf|int|void *param1|wchar_t *param2|void *param3
+vfwscanf|int|void *param1|wchar_t *param2|void *param3
+vhangup|int
+vmsplice|INT_PTR|int param1|void *param2|SIZE_T param3|uint param4
+vprintf|int|char *param1|void *param2
+vscanf|int|char *param1|void *param2
+vsnprintf|int|char *param1|SIZE_T param2|char *param3|void *param4
+vsprintf|int|char *param1|char *param2|void *param3
+vsscanf|int|char *param1|char *param2|void *param3
+vswprintf|int|wchar_t *param1|SIZE_T param2|wchar_t *param3|void *param4
+vswscanf|int|wchar_t *param1|wchar_t *param2|void *param3
+vsyslog|void|int param1|char *param2|void *param3
+vwarn|void|char *param1|void *param2
+vwarnx|void|char *param1|void *param2
+vwprintf|int|wchar_t *param1|void *param2
+vwscanf|int|wchar_t *param1|void *param2
+wait|int|int *param1
+wait3|int|int *param1|int param2|void *param3
+wait4|int|int param1|int *param2|int param3|void *param4
+waitpid|int|int param1|int *param2|int param3
+warn|void|char *param1|...
+warnx|void|char *param1|...
+wcpcpy|wchar_t *|wchar_t *param1|wchar_t *param2
+wcpncpy|wchar_t *|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wcrtomb|SIZE_T|char *param1|wchar_t param2|void *param3
+wcscasecmp|int|wchar_t *param1|wchar_t *param2
+wcscat|wchar_t *|wchar_t *param1|wchar_t *param2
+wcschr|int *|int *param1|int param2
+wcschrnul|wchar_t *|wchar_t *s|wchar_t wc
+wcscmp|int|int *param1|int *param2
+wcscoll|int|wchar_t *param1|wchar_t *param2
+wcscpy|wchar_t *|wchar_t *param1|wchar_t *param2
+wcscspn|SIZE_T|wchar_t *param1|wchar_t *param2
+wcsdup|wchar_t *|wchar_t *param1
+wcsftime|SIZE_T|wchar_t *param1|SIZE_T param2|wchar_t *param3|void *param4
+wcslcat|SIZE_T|wchar_t *dest|wchar_t *src|SIZE_T n
+wcslcpy|SIZE_T|wchar_t *dest|wchar_t *src|SIZE_T n
+wcsncasecmp|int|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wcsncat|wchar_t *|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wcsncmp|int|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wcsncpy|wchar_t *|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wcsnlen|SIZE_T|wchar_t *param1|SIZE_T param2
+wcsnrtombs|SIZE_T|char *param1|wchar_t **param2|SIZE_T param3|SIZE_T param4|void *param5
+wcspbrk|wchar_t *|wchar_t *param1|wchar_t *param2
+wcsrchr|wchar_t *|wchar_t *param1|wchar_t param2
+wcsrtombs|SIZE_T|char *param1|wchar_t **param2|SIZE_T param3|void *param4
+wcsspn|SIZE_T|wchar_t *param1|wchar_t *param2
+wcsstr|wchar_t *|wchar_t *param1|wchar_t *param2
+wcstod|double|wchar_t *param1|wchar_t **param2
+wcstof|float|wchar_t *param1|wchar_t **param2
+wcstok|wchar_t *|wchar_t *param1|wchar_t *param2|wchar_t **param3
+wcstol|LONGWORD|wchar_t *param1|wchar_t **param2|int param3
+wcstoll|longlong|wchar_t *param1|wchar_t **param2|int param3
+wcstombs|SIZE_T|char *param1|wchar_t *param2|SIZE_T param3
+wcstoq|longlong|wchar_t *nptr|wchar_t **endptr|int base
+wcstoul|ULONGWORD|wchar_t *param1|wchar_t **param2|int param3
+wcstoull|ulonglong|wchar_t *param1|wchar_t **param2|int param3
+wcstouq|ulonglong|wchar_t *nptr|wchar_t **endptr|int base
+wcswcs|wchar_t *|wchar_t *param1|wchar_t *param2
+wcswidth|int|wchar_t *param1|SIZE_T param2
+wcsxfrm|SIZE_T|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wctob|int|WINT param1
+wctomb|int|char *param1|wchar_t param2
+wcwidth|int|wchar_t param1
+wmemchr|int *|wchar_t *param1|wchar_t param2|SIZE_T param3
+wmemcmp|int|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wmemcpy|int *|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wmemmove|int *|wchar_t *param1|wchar_t *param2|SIZE_T param3
+wmempcpy|wchar_t *|wchar_t *s1|wchar_t *s2|SIZE_T n
+wmemset|wchar_t *|wchar_t *param1|wchar_t param2|SIZE_T param3
+wordexp|int|char *param1|void *param2|int param3
+wordfree|void|void *param1
+wprintf|int|wchar_t *param1|...
+write|INT_PTR|int param1|void *param2|SIZE_T param3
+writev|INT_PTR|int param1|void *param2|int param3
+wscanf|int|wchar_t *param1|...
+y0|double|double param1
+y0f|float|float param1
+y1|double|double param1
+y1f|float|float param1
+yn|double|int param1|double param2
+ynf|float|int param1|float param2

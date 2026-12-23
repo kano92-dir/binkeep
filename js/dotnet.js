@@ -274,10 +274,12 @@ export function parseDotNet(bytes, model) {
     assembly, moduleName, refs, types: named, memberRefs: memberSet, pinvoke, resources, userStrings, entry,
     obfuscated, obfuscator, suspicious,
     counts: { types: named.length, methods: N('MethodDef'), memberRefs: memberSet.length },
+    // What js/net needs to read signatures and code.
+    md: { bytes, cell, str, blobAt, decode, N, us, entryToken, rvaToOff: (rva) => pe.rvaToOff(rva) },
   };
 }
 
-function compressed(b, o) {
+export function compressed(b, o) {
   const x = b[o];
   if ((x & 0x80) === 0) return [x, 1];
   if ((x & 0xc0) === 0x80) return [((x & 0x3f) << 8) | b[o + 1], 2];
