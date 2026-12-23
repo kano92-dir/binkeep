@@ -153,8 +153,19 @@
         <button class="btn" type="button" id="installBtn" hidden>Install as an app</button>
       </div>
       <section class="duel" id="duel" aria-labelledby="duelTitle">
-        <h2 id="duelTitle">binkeep <span>vs</span> Binfera</h2>
-        <p class="duel-line">Ideas are easy to borrow. <b>Doing them well isn't.</b></p>
+        <h2 id="duelTitle">binkeep <span>vs</span> <b id="duelName">Binfera</b></h2>
+        <div class="duel-pick">
+        <div class="rivals" role="tablist" aria-label="Compare binkeep with">
+          <button type="button" role="tab" id="rival-binfera" data-rival="binfera" aria-controls="duelBinfera" aria-selected="true">Binfera</button>
+          <button type="button" role="tab" id="rival-ghidra" data-rival="ghidra" aria-controls="duelOther" aria-selected="false" tabindex="-1">Ghidra</button>
+          <button type="button" role="tab" id="rival-ida" data-rival="ida" aria-controls="duelOther" aria-selected="false" tabindex="-1">IDA Free</button>
+          <button type="button" role="tab" id="rival-binja" data-rival="binja" aria-controls="duelOther" aria-selected="false" tabindex="-1">Binary Ninja Free</button>
+          <button type="button" role="tab" id="rival-dogbolt" data-rival="dogbolt" aria-controls="duelOther" aria-selected="false" tabindex="-1">Dogbolt</button>
+        </div>
+        <div class="duel-idea" id="duelIdea"><p class="duel-line">Ideas are easy to borrow. <b>Doing them well isn't.</b></p></div>
+        </div>
+        <div class="duel-stage">
+        <div class="duel-panel" id="duelBinfera" role="tabpanel" aria-labelledby="rival-binfera">
         <ul class="big">
           <li><strong>11<small>×</small></strong><b>sooner to a function list</b><span class="big-bars"><span class="">Binfera</span><i><u class="w100"></u></i><em>1.9 s</em><span class="us">binkeep</span><i><u class="w9"></u></i><em>0.17 s</em></span><p>Median of six Windows programs, in the same browser. <a href="compare.html#speed">All results</a></p></li>
           <li><strong>99.99<small>%</small></strong><b>of .NET methods become C#</b><span class="big-bars"><span class="">Binfera</span><i><u class="w0"></u></i><em>IL only</em><span class="us">binkeep</span><i><u class="w100"></u></i><em>C#</em></span><p>100,028 of 100,038 methods in six .NET Framework libraries. <a href="compare.html#speed">How</a></p></li>
@@ -277,7 +288,10 @@ IL_0038: <span class="c-keyword">ret</span></pre>
             <li><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>More functions found</li>
           </ul></div>
         </div>
-        <p class="duel-trust"><b>Don't trust us. Check us.</b> Your file never leaves this tab, the <a href="https://github.com/kano92-dir/binkeep">code is open</a>, and <a href="compare.html#speed">every number here is explained</a>, including the ones we lose.</p>
+        </div>
+        <div class="duel-panel" id="duelOther" role="tabpanel" aria-labelledby="rival-ghidra" hidden></div>
+        </div>
+        <p class="duel-trust"><b>Don't trust us. Check us.</b> Your file never leaves this tab, the <a href="https://github.com/kano92-dir/binkeep">code is open</a>, and <a href="compare.html">every number here is explained</a>, including the ones we lose.</p>
       </section>
       <ul class="pitch">
         <li>
@@ -554,6 +568,7 @@ IL_0038: <span class="c-keyword">ret</span></pre>
     </button>
   </div>
 
+  <script type="module" src="js/rivals.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

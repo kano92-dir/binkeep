@@ -186,6 +186,22 @@ flowchart LR
 
 Found a security problem? Please open an [issue](https://github.com/kano92-dir/binkeep/issues) that says so, without the details, and we will find a private way to share them.
 
+## Compared with other tools
+
+| | **binkeep** | Binfera | Ghidra | IDA Free | Binary Ninja Free | Dogbolt |
+|---|---|---|---|---|---|---|
+| **Setup** | None, it is a page | None, it is a page | 543 MB archive and JDK 25 | Desktop app with a license | Desktop app | None, it is a page |
+| **Your file** | Stays in the tab | Stays in the page | Stays on your computer | The decompiler runs in the cloud | Stays on your computer | Uploaded and kept |
+| **C code from** | x86, x64, ARM, Thumb, ARM64, MIPS32 | Same six processors | These and dozens more | x86, x64 | x86, x64, ARM, Thumb, ARM64 | Depends on the engine, 13 of them |
+| **.NET to C#** | Yes | IL only | No | No | No | No |
+| **Behaviours and malware families** | Yes | Yes | No | No | No | No |
+| **YARA engine** | Yes | No | Scripts that use your own YARA | No | No | No |
+| **Debugger** | No, an emulator for single functions | Emulator in terminal and MCP | Yes | Yes, local | Yes | No |
+| **Scripts and extensions** | No, but command line and MCP | Python package | Java and Python | C++ SDK | No, but MCP | No |
+| **Commercial use** | Yes, MIT | Yes, open source | Yes, Apache-2.0 | No | No | Not stated |
+
+Ghidra, IDA and Binary Ninja are full workbenches for long projects. binkeep is for the first look, and for reading a program without setting anything up. Pick a tool on the [start page](https://kano92-dir.github.io/binkeep/#duel) to see it next to binkeep. The [comparison page](https://kano92-dir.github.io/binkeep/compare.html#others) has the sources, read on December 23, 2026.
+
 ## How well it works
 
 | Check | Result |

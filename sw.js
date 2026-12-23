@@ -1,6 +1,6 @@
 // Offline support. Network first (so updates show up right away), falling
 // back to the cache when offline. The app shell is cached on install.
-const CACHE = 'binkeep-v11';
+const CACHE = 'binkeep-v12';
 const SHARE = 'binkeep-share';
 const SHELL = [
   './',
@@ -58,6 +58,7 @@ const SHELL = [
   'js/families.js',
   'js/families.worker.js',
   'js/offline.js',
+  'js/rivals.js',
   'js/harvest.js',
   'js/lzma.js',
   'js/mips.js',
